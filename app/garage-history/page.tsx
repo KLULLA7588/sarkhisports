@@ -108,7 +108,7 @@ export default function GarageHistoryPage() {
     if (!selected.size) return;
     const ok = await dialog.confirm('Delete Selected', `Delete ${selected.size} record(s)? This cannot be undone.`, 'Delete');
     if (!ok) return;
-    await deletePrintHistory([...selected]);
+    await deletePrintHistory(Array.from(selected));
     setSelected(new Set());
     load();
   };

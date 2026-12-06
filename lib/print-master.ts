@@ -37,7 +37,7 @@ export function printMasterCopy(d: PrintData) {
   const win = openPrintWindow();
   if (!win) return;
   const now = new Date();
-  const { y, m, day } = zonedParts(now, TIMEZONE);
+    const { y, m, d: day } = zonedParts(now, TIMEZONE);
   const hh = String(now.getHours()).padStart(2, '0');
   const mi = String(now.getMinutes()).padStart(2, '0');
   const totalQty = d.items_json.reduce((q, it) => q + (it.totalQty || it.sizes.reduce((x, sz) => x + sz.qty, 0)), 0);
