@@ -1,0 +1,49 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import TopNav from '@/components/top-nav';
+import McAlarmBox from '@/components/mc-alarm-box';
+import { Clock } from '@/components/clock';
+
+export default function HomePage() {
+  const params = useSearchParams();
+  const [name, setName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const qName = params.get('name');
+    if (qName) {
+      document.cookie = `ssw_owner=${encodeURIComponent(qName)}; path=/; max-age=${60 * 60 * 24 * 365}`;
+      setName(qName);
+      return;
+    }
+    const m = document.cookie.match(/(?:^|;\s*)ssw_owner=([^;]*)/);
+    if (m) {
+      setName(decodeURIComponent(m[1]));
+      return;
+    }
+    fetch('/api/account', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setName(d?.owner_name || null))
+      .catch(() => setName(null));
+  }, [params]);
+
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <TopNav />
+      <main className="mx-auto max-w-7xl px-4 py-10">
+        <p className="text-sm uppercase tracking-[0.3em] text-cyan-400">Hello,</p>
+        <h1 className="mt-2 text-4xl font-bold text-zinc-100 sm:text-5xl">
+          {name || <span className="text-zinc-500">No name set — go to Master → Account</span>}
+        </h1>
+        <p className="mt-3 max-w-lg text-zinc-400">
+          Manage orders, bills, master copies and receipts for Sarthi Sports Wear, Nagpur.
+        </p>
+        <p className="mt-10 font-tech text-sm text-zinc-500">
+          <Clock />
+        </p>
+      </main>
+      <McAlarmBox />
+    </div>
+  );
+}

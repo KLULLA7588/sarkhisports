@@ -1,0 +1,241 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   COLORS — calm, professional dark theme
+   ========================================================= */
+:root {
+  --background: 220 13% 9%;
+  --foreground: 0 0% 98%;
+  --card: 220 13% 13%;
+  --card-foreground: 0 0% 98%;
+  --popover: 220 13% 13%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 192 80% 48%;
+  --primary-foreground: 220 13% 9%;
+  --secondary: 220 10% 20%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 220 10% 20%;
+  --muted-foreground: 220 10% 80%;
+  --accent: 192 80% 48%;
+  --accent-foreground: 220 13% 9%;
+  --destructive: 0 75% 58%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 9% 30%;
+  --input: 220 9% 32%;
+  --ring: 192 80% 55%;
+  --radius: 0.6rem;
+}
+
+/* =========================================================
+   BIGGER TEXT EVERYWHERE (for easy reading)
+   ========================================================= */
+@layer base {
+  html {
+    font-size: 17px;
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 1rem;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: hsl(220 10% 62%);
+  }
+}
+
+/* Make the smallest text sizes larger so labels stay readable */
+.text-xs {
+  font-size: 0.85rem;
+  line-height: 1.3rem;
+}
+.text-sm {
+  font-size: 0.95rem;
+  line-height: 1.45rem;
+}
+
+/* Clear, thick highlight when using keyboard / Tab key */
+*:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Thicker, easier-to-grab scrollbars */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(220 9% 35%);
+  border-radius: 8px;
+  border: 3px solid hsl(var(--background));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(220 9% 45%);
+}
+
+/* =========================================================
+   FONTS
+   ========================================================= */
+/* The old "tech" font was thin and hard to read — now a clear,
+   bold-friendly font with evenly spaced numbers for amounts */
+.font-tech {
+  font-family: var(--font-barlow), var(--font-inter), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.font-barlow {
+  font-family: var(--font-barlow), var(--font-inter), sans-serif;
+}
+
+/* =========================================================
+   ANIMATIONS (unchanged)
+   ========================================================= */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes loaderBounce {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-8px); opacity: 1; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.6; }
+}
+@keyframes slideUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.anim-blink { animation: blink 1s step-start infinite; }
+.anim-pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+.anim-slide-up { animation: slideUp 0.35s ease-out; }
+
+/* =========================================================
+   PRINT STYLES (unchanged — bills print at normal size)
+   ========================================================= */
+.print-only { display: none; }
+
+@media print {
+  html {
+    font-size: 16px;
+  }
+  .text-xs { font-size: 0.75rem; line-height: 1rem; }
+  .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+
+  body * {
+    visibility: hidden;
+  }
+  .print-only, .print-only * {
+    visibility: visible;
+  }
+  .print-only {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    color: #000;
+    padding: 24px;
+    z-index: 99999;
+  }
+  .print-area-white {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  @page {
+    margin: 12mm;
+  }
+}
+
+/* print document look */
+.pr-doc { background: #fff; color: #000; font-family: var(--font-barlow), Arial, sans-serif; }
+.pr-doc table { width: 100%; border-collapse: collapse; }
+.pr-doc th, .pr-doc td { border: 1px solid #000; padding: 4px 6px; font-size: 11px; text-align: left; }
+.pr-doc th { background: #000; color: #fff; text-transform: uppercase; font-size: 10px; letter-spacing: 0.04em; }
+.pr-doc .text-right { text-align: right; }
+.pr-doc .text-center { text-align: center; }
+
+/* =========================================================
+   EASY READING FIXES — applies to every page on screen
+   (printing is not affected)
+   ========================================================= */
+@media screen {
+  /* Tiny fixed-size labels → bigger */
+  [class*="text-[8px]"],
+  [class*="text-[9px]"],
+  [class*="text-[10px]"],
+  [class*="text-[11px]"],
+  [class*="text-[12px]"],
+  [class*="text-[13px]"],
+  [class*="text-[0.6"],
+  [class*="text-[0.7"] {
+        font-size: 0.9rem !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Grey text → white */
+  [class*="text-zinc-3"],
+  [class*="text-zinc-4"],
+  [class*="text-zinc-5"],
+  [class*="text-zinc-6"],
+  [class*="text-gray-3"],
+  [class*="text-gray-4"],
+  [class*="text-gray-5"],
+  [class*="text-gray-6"],
+  [class*="text-neutral-4"],
+  [class*="text-neutral-5"],
+  [class*="text-slate-4"],
+  [class*="text-slate-5"],
+  .text-muted-foreground {
+    color: #f5f5f5 !important;
+  }
+
+  /* Small summary boxes (Total Qty, Gross, Net…) → more room */
+  [class*="text-[10px]"],
+  [class*="text-[11px]"] {
+    letter-spacing: 0.03em;
+  }
+}
+/* =========================================================
+   FULL-WIDTH PAGES — boxes use the whole screen width
+   (pop-up dialogs and the login box are not affected)
+   ========================================================= */
+@media screen {
+  .max-w-4xl,
+  .max-w-5xl,
+  .max-w-6xl,
+  .max-w-7xl,
+  .max-w-screen-lg,
+  .max-w-screen-xl,
+  .max-w-screen-2xl,
+  [class*="max-w-[1000px]"],
+  [class*="max-w-[1100px]"],
+  [class*="max-w-[1200px]"],
+  [class*="max-w-[1280px]"],
+  [class*="max-w-[1300px]"],
+  [class*="max-w-[1400px]"],
+  [class*="max-w-[1440px]"],
+  [class*="max-w-[1500px]"],
+  [class*="max-w-[1600px]"] {
+    max-width: 100% !important;
+  }
+}
