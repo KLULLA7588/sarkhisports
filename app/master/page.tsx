@@ -8,6 +8,7 @@ import { useDialog } from '@/components/dialog-provider';
 import { MASTER_PRODUCTS, MASTER_PATTERNS, MASTER_COLORS, MASTER_FABRICS } from '@/lib/constants';
 import { todayISO, toDMY, tsToISO, isoDaysAgo, pad, zonedParts, TIMEZONE } from '@/lib/dates';
 import { saveMasterCopy, deleteMasterCopies } from '@/app/actions';
+import { readCache, writeCache } from '@/lib/fast-list';
 import { printMasterCopy, printAllHistory } from '@/lib/print-master';
 import type { HistoryRow } from '@/lib/print-master';
 
@@ -76,6 +77,7 @@ export default function MasterPage() {
       const res = await fetch('/api/master/list', { cache: 'no-store' });
       const data = await res.json();
       setHistory(data.rows || []);
+      writeCache('ssw_cache_master', data.rows || []);
     } catch {
       setHistory([]);
     }
@@ -89,6 +91,9 @@ export default function MasterPage() {
 
   useEffect(() => {
     setDate(todayISO());
+    const saved = readCache<HistoryRow[]>('ssw_cache_master');
+    if (saved) setHistory(saved);
+    loadHistory();
     (async () => {
       try {
         const res = await fetch('/api/master/count', { cache: 'no-store' });
@@ -97,7 +102,6 @@ export default function MasterPage() {
       } catch {
         nextMcFromCount(0);
       }
-      loadHistory();
     })();
   }, [loadHistory, nextMcFromCount]);
 

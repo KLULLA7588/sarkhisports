@@ -8,6 +8,7 @@ import { Clock } from '@/components/clock';
 import { useDialog } from '@/components/dialog-provider';
 import { todayISO, toDMY, currentMonth, moneyINR } from '@/lib/dates';
 import { deleteOrders } from '@/app/actions';
+import { readCache, writeCache } from '@/lib/fast-list';
 
 const inputCls =
   'w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm text-zinc-100 outline-none focus:border-cyan-500';
@@ -60,10 +61,12 @@ export default function SalesRegisterPage() {
     const t = todayISO();
     setFromDate(params.get('from') || t);
     setToDate(params.get('to') || t);
+    const saved = readCache<OrderRow[]>('ssw_cache_orders');
+    if (saved) setRows(saved);
     fetch('/api/orders/list', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { rows: [] }))
-      .then((d) => setRows(d.rows || []))
-      .catch(() => setRows([]));
+      .then((d) => { setRows(d.rows || []); writeCache('ssw_cache_orders', d.rows || []); })
+      .catch(() => { if (!saved) setRows([]); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -155,6 +158,7 @@ export default function SalesRegisterPage() {
       setSelected(new Set());
       const data = await fetch('/api/orders/list', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ rows: [] }));
       setRows(data.rows || []);
+      writeCache('ssw_cache_orders', data.rows || []);
       setFlash('Deleted successfully');
     } else {
       setFlash(`Error: ${res.error}`);

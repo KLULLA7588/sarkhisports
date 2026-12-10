@@ -8,6 +8,7 @@ import { Clock } from '@/components/clock';
 import { useDialog } from '@/components/dialog-provider';
 import { todayISO, currentMonth, tsToISO } from '@/lib/dates';
 import { deletePrintHistory } from '@/app/actions';
+import { readCache, writeCache } from '@/lib/fast-list';
 import { openPrintWindow } from '@/lib/print-window';
 
 const inputCls =
@@ -45,6 +46,7 @@ export default function GarageHistoryPage() {
       const res = await fetch('/api/garage/list', { cache: 'no-store' });
       const data = await res.json();
       setRows(data.rows || []);
+      writeCache('ssw_cache_garage', data.rows || []);
     } catch {
       setRows([]);
     }
@@ -54,6 +56,8 @@ export default function GarageHistoryPage() {
     const t = todayISO();
     setFromDate(t);
     setToDate(t);
+    const saved = readCache<Row[]>('ssw_cache_garage');
+    if (saved) setRows(saved);
     load();
   }, [load]);
 

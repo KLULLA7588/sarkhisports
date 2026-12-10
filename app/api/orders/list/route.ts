@@ -8,7 +8,7 @@ export async function GET() {
     const db = getSupabaseAdmin();
     const { data, error } = await db
       .from('orders3')
-      .select('*')
+      .select('id, invoice_no, customer_name, order_date, delivery_date, advance_date, product, size, pattern, fabric, color, quantity, price, total, gross_amount, net_amount, payment_mode, discount_pct, discount_flat, extra_charges, print_charges, bill_type, bill_status, remarks, size_rate_json, created_at')
       .order('created_at', { ascending: false });
     if (error) return NextResponse.json({ rows: [], error: error.message }, { status: 500 });
     return NextResponse.json({ rows: data || [] });
