@@ -10,7 +10,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [wrong, setWrong] = useState(false);
-  const [stage, setStage] = useState<'login' | 'brand' | 'loader'>('login');
+  const [stage, setStage] = useState<'login' | 'brand'>('login');
 
   useEffect(() => {
     const saved = localStorage.getItem('softwarePassword');
@@ -19,11 +19,7 @@ export default function LoginPage() {
 
     useEffect(() => {
     if (stage === 'brand') {
-      const t = setTimeout(() => setStage('loader'), 2000);
-      return () => clearTimeout(t);
-    }
-    if (stage === 'loader') {
-      const t = setTimeout(() => router.push('/home'), 1500);
+      const t = setTimeout(() => router.push('/home'), 2000);
       return () => clearTimeout(t);
     }
   }, [stage, router]);
@@ -88,18 +84,6 @@ export default function LoginPage() {
         <h1 className="animate-[fadeIn_1.2s_ease] text-3xl font-bold tracking-[0.25em] text-cyan-400 sm:text-4xl">
           SARTHI SPORTS WEAR.
         </h1>
-      )}
-
-      {stage === 'loader' && (
-        <div className="flex items-end gap-2" aria-label="Loading">
-          {[0, 1, 2, 3].map((i) => (
-            <span
-              key={i}
-              className="h-3 w-3 animate-[loaderBounce_1s_ease-in-out_infinite] rounded-full bg-cyan-400"
-              style={{ animationDelay: `${i * 0.15}s` }}
-            />
-          ))}
-        </div>
       )}
     </main>
   );

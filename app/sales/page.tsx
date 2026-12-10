@@ -2,7 +2,8 @@
 import { openPrintWindow } from '@/lib/print-window';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, Printer, FileText, RotateCcw, Plus, Trash2, MessageCircle } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, Check, Printer, FileText, RotateCcw, Plus, Trash2, MessageCircle } from 'lucide-react';
 import { Clock } from '@/components/clock';
 import { useDialog } from '@/components/dialog-provider';
 import {
@@ -465,7 +466,7 @@ export default function SalesPage() {
   };
 
   // ---------- master copy print (production sheet) ----------
-  const printMasterFromSales = () => {
+    const printMasterFromSales = () => {
     const items = collectAllItems();
     if (!customer.trim() || !items.length) {
       dialog.alert('Cannot Print', 'Customer name and at least one item are required.', 'warn');
@@ -474,41 +475,66 @@ export default function SalesPage() {
     const win = openPrintWindow();
     if (!win) return;
     let serial = 0;
-    const body = rows
+    const itemRowsHtml = rows
       .filter((r) => r.product && r.sizeRows.some((sr) => Number(sr.qty) > 0))
-      .map((r) =>
-        r.sizeRows
+      .map((r) => {
+        return r.sizeRows
           .filter((sr) => Number(sr.qty) > 0)
           .map((sr, si) => {
             if (si === 0) serial += 1;
-            const note = isTshirt(r.product) && si === 0&& ((Number(logoRate) || 0) > 0 || (Number(backRate) || 0) > 0)
-              ? `<span style="font-size:9px">(Logo ₹${Number(logoRate) || 0} + Back ₹${Number(backRate) || 0}/pc)</span>`
-              : '';
-            return `<tr><td>${si === 0 ? serial : ''}</td><td class="bold">${si === 0 ? productLabel(r.product) : ''} ${note}</td><td>${sr.pattern}</td><td class="text-center">${sr.size}</td><td>${sr.fabric}</td><td>${sr.color}</td><td class="text-right">${Number(sr.mrp) || 0}</td><td class="text-right bold">${Number(sr.qty)}</td></tr>`;
+            const printNote =
+              isTshirt(r.product) && si === 0 && ((Number(logoRate) || 0) > 0 || (Number(backRate) || 0) > 0)
+                ? `<br/><span style="font-size:9px">(${[(Number(logoRate) || 0) > 0 ? 'Logo' : '', (Number(backRate) || 0) > 0 ? 'Back' : ''].filter(Boolean).join(' + ')} print)</span>`
+                : '';
+            return `<tr>
+              <td>${si === 0 ? serial : ''}</td>
+              <td class="bold">${si === 0 ? productLabel(r.product) : ''}${printNote}</td>
+              <td>${sr.pattern || ''}</td><td>${sr.fabric || ''}</td><td>${sr.color || ''}</td>
+              <td class="text-center">${sr.size}</td>
+              <td class="text-right bold">${Number(sr.qty)}</td>
+              <td>${si === 0 ? r.notes : ''}</td>
+            </tr>`;
           })
-          .join('')
-      )
+          .join('');
+      })
       .join('');
     const totalQty = items.reduce((s, it) => s + it.quantity, 0);
-    win.document.write(`<!DOCTYPE html><html><head><title>MASTER COPY</title><style>@page{margin:0}
-      body{font-family:Arial;color:#000;margin:24px;font-size:12px}
-      .hdr{text-align:center}.hdr h1{margin:0;font-size:20px}
-      .title{border:3px double #000;text-align:center;font-size:16px;font-weight:bold;padding:6px;margin:10px 0}
-      table{width:100%;border-collapse:collapse}
-      th{background:#000;color:#fff;padding:4px 6px;font-size:10px;text-align:left}
-      td{border:1px solid #000;padding:4px 6px;font-size:11px}
-      .text-right{text-align:right}.text-center{text-align:center}.bold{font-weight:bold}
-      .info{display:flex;border:1px solid #000;margin:10px 0}.info div{flex:1;padding:5px 8px;border-right:1px solid #000;font-size:11px}
-      .sign{margin-top:28px;display:flex;justify-content:space-between;font-size:11px}
-    </style></head><body>
-    <div class="hdr"><h1>${SHOP_NAME}</h1><p>${SALES_BILL_HEADER}</p></div>
-    <div class="title">MASTER COPY</div>
-    <div class="info"><div><b>Customer:</b> ${customer.toUpperCase()}</div><div><b>Order Date:</b> ${toDMY(orderDate)}</div><div><b>Delivery:</b> ${deliveryDate ? toDMY(deliveryDate) : '—'}</div></div>
-    <table><thead><tr><th>#</th><th>Product</th><th>Pattern</th><th>Size</th><th>Fabric</th><th>Color</th><th class="text-right">MRP</th><th class="text-right">Qty</th></tr></thead><tbody>${body}</tbody>
-    <tfoot><tr><td colspan="7" class="bold">TOTAL QTY</td><td class="text-right bold">${totalQty}</td></tr></tfoot></table>
-    ${remarks ? `<div class="info"><div>Remarks: ${remarks}</div></div>` : ''}
-    <div class="sign"><span></span><span>Authorised Signatory</span></div>
-    <script>window.onload=function(){window.focus();window.print();}</script></body></html>`);
+    win.document.write(`<!DOCTYPE html><html><head><title>MASTER COPY ${invoiceNo}</title>
+      <style>@page{margin:0}
+        body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:24px;font-size:12px}
+        .hdr{text-align:center}
+        .hdr h1{margin:0;font-size:22px}
+        .hdr p{margin:2px 0}
+        hr{border:none;border-top:2px solid #000;margin:8px 0}
+        .title{border:3px double #000;text-align:center;font-size:16px;font-weight:bold;padding:6px;margin:10px 0}
+        .info{display:flex;border:1px solid #000;margin:10px 0}
+        .info div{flex:1;padding:6px 8px;border-right:1px solid #000}
+        .info div:last-child{border-right:none}
+        .lbl{font-size:9px;color:#444;text-transform:uppercase}
+        .val{font-weight:bold;font-size:13px}
+        table{width:100%;border-collapse:collapse}
+        th{background:#000;color:#fff;font-size:10px;padding:4px 5px;text-align:left}
+        td{border:1px solid #000;padding:3px 5px;font-size:11px}
+        .text-right{text-align:right}.text-center{text-align:center}.bold{font-weight:bold}
+        .print-line{display:flex;justify-content:space-between;padding:3px 6px;border:1px solid #000;border-top:none;font-size:11px}
+        .sign{display:flex;justify-content:space-between;margin-top:30px;font-size:11px}
+        @media print{body{margin:10mm}}
+      </style></head><body>
+      <div class="hdr"><h1>${SHOP_NAME}</h1><p>${SALES_BILL_HEADER}</p></div><hr/>
+      <div class="title">MASTER COPY</div>
+      <div class="info">
+        <div><div class="lbl">Customer Name</div><div class="val">${customer.toUpperCase()}</div></div>
+        <div><div class="lbl">Order Date</div><div class="val">${toDMY(orderDate)}</div></div>
+        <div><div class="lbl">Delivery Date</div><div class="val">${deliveryDate ? toDMY(deliveryDate) : '—'}</div></div>
+        ${advanceDate ? `<div><div class="lbl">Advance Date</div><div class="val">${toDMY(advanceDate)}</div></div>` : ''}
+      </div>
+      <table><thead><tr><th>#</th><th>Product</th><th>Pattern</th><th>Fabric</th><th>Color</th><th>Size</th><th class="text-right">Qty</th><th>Notes</th></tr></thead>
+      <tbody>${itemRowsHtml}</tbody>
+      <tfoot><tr><td colspan="6" class="bold">TOTAL QTY</td><td class="text-right bold">${totalQty}</td><td></td></tr></tfoot></table>
+      ${remarks ? `<div class="print-line"><span>Remarks: ${remarks}</span></div>` : ''}
+      <div class="sign"><span></span><span>Authorised Signatory</span></div>
+      <script>window.onload=function(){window.focus();window.print();}</script>
+      </body></html>`);
     win.document.close();
   };
 
@@ -661,6 +687,10 @@ export default function SalesPage() {
       {/* top bar */}
       <div className="sticky top-0 z-40 flex items-center justify-between border-b-2 border-zinc-700 bg-zinc-900 px-6 py-3 text-lg">
         <div className="flex items-center gap-4">
+ <Link href="/home" className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-600 bg-zinc-800 px-4 py-2 font-semibold text-cyan-300 hover:bg-zinc-700">
+            <ArrowLeft className="h-5 w-5" /> Back
+          </Link>
+
           <span className="font-tech rounded-lg bg-cyan-500/20 px-4 py-2 font-semibold text-cyan-200">Entry No. {entryNo}</span>
           <span className="font-tech rounded-lg bg-zinc-800 px-4 py-2 text-white">Invoice: <b className="text-cyan-300">{invoiceNo}</b></span>
         </div>
