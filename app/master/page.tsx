@@ -13,7 +13,7 @@ import { printMasterCopy, printAllHistory } from '@/lib/print-master';
 import type { HistoryRow } from '@/lib/print-master';
 
 const inputCls =
-  'w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm text-zinc-100 outline-none focus:border-cyan-500';
+  'w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm text-zinc-100 outline-none focus:border-cyan-500 max-sm:min-h-10 max-sm:min-w-0 max-sm:text-base';
 
 type SizeEntry = { id: number; size: string; qty: string; color: string; fabric: string; colorCustom: string; fabricCustom: string };
 type McProduct = { id: number; product: string; pattern: string; note: string; sizes: SizeEntry[]; sizesOpen: boolean };
@@ -307,8 +307,8 @@ export default function MasterPage() {
   return (
     <div className="min-h-screen bg-zinc-950 font-barlow text-zinc-100">
       <TopNav />
-      <main className="mx-auto max-w-7xl px-4 py-5" style={{ zoom: 1.25 }}>
-        <div className="mb-4 flex items-center justify-between">
+      <main className="mx-auto max-w-7xl px-4 py-5 max-sm:px-2 max-sm:py-3 md:[zoom:1.25]">
+        <div className="mb-4 flex items-center justify-between max-sm:flex-wrap max-sm:gap-2">
           <div className="flex gap-1">
             <button
               onClick={() => setTab('form')}
@@ -328,13 +328,13 @@ export default function MasterPage() {
         </div>
 
         {tab === 'form' && (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5 max-sm:p-3">
             {banner && (
               <div className="mb-4 rounded-lg border border-emerald-700 bg-emerald-900/40 px-4 py-2 text-sm text-emerald-300">
                 {banner}
               </div>
             )}
-            <div className="mb-4 flex flex-wrap items-end gap-3">
+            <div className="mb-4 flex flex-wrap items-end gap-3 max-sm:grid max-sm:grid-cols-2">
               <div className="rounded-lg bg-cyan-500/15 px-4 py-2 text-center">
                 <div className="text-[10px] uppercase text-cyan-400">Master Copy No.</div>
                 <div className="font-tech text-xl font-bold text-cyan-300">{mcNo}</div>
@@ -344,31 +344,31 @@ export default function MasterPage() {
                 <input
                   value={mcDigits}
                   onChange={(e) => syncMC(e.target.value)}
-                  className={`${inputCls} font-tech w-24`}
+                  className={`${inputCls} font-tech w-24 max-sm:w-full`}
                   placeholder="0001"
                 />
               </div>
-              <label>
+              <label className="max-sm:min-w-0">
                 <span className="mb-1 block text-[10px] uppercase text-zinc-500">Date</span>
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
               </label>
-              <label>
+              <label className="max-sm:min-w-0">
                 <span className="mb-1 block text-[10px] uppercase text-zinc-500">Party No</span>
                 <input value={partyNo} onChange={(e) => setPartyNo(e.target.value)} className={inputCls} placeholder="Party No" />
               </label>
-              <label>
+              <label className="max-sm:min-w-0">
                 <span className="mb-1 block text-[10px] uppercase text-zinc-500">Delivery Date</span>
                 <input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className={inputCls} />
               </label>
-              <label className="min-w-48 flex-1">
+              <label className="min-w-48 flex-1 max-sm:col-span-2">
                 <span className="mb-1 block text-[10px] uppercase text-zinc-500">Remarks / Notes</span>
                 <input value={remarks} onChange={(e) => setRemarks(e.target.value)} className={inputCls} placeholder="Remarks" />
               </label>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-zinc-800">
-              <table className="w-full min-w-[640px] text-sm">
-                <thead>
+            <div className="overflow-x-auto rounded-lg border border-zinc-800 max-sm:overflow-visible">
+              <table className="w-full text-sm sm:min-w-[640px] max-sm:block">
+                <thead className="max-sm:hidden">
                   <tr className="border-b border-zinc-800 bg-zinc-900 text-left text-[11px] uppercase text-zinc-500">
                     <th className="w-10 px-3 py-2">#</th>
                     <th className="w-48 px-3 py-2">Product</th>
@@ -377,12 +377,12 @@ export default function MasterPage() {
                     <th className="w-10 px-3 py-2" />
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="max-sm:block">
                   {rows.map((r, i) => (
                     <Fragment key={r.id}>
-                      <tr className="border-b border-zinc-800/60 align-top">
-                        <td className="px-3 py-2 font-tech text-zinc-500">{i + 1}</td>
-                        <td className="px-3 py-2">
+                      <tr className="border-b border-zinc-800/60 align-top max-sm:grid max-sm:grid-cols-[2rem_minmax(0,1fr)_2.75rem] max-sm:py-1">
+                        <td className="px-3 py-2 font-tech text-zinc-500 max-sm:col-start-1 max-sm:row-start-1 max-sm:px-2 max-sm:py-3">{i + 1}</td>
+                        <td className="px-3 py-2 max-sm:col-start-2 max-sm:row-start-1 max-sm:px-0 max-sm:py-1">
                           <select value={r.product} onChange={(e) => onProductPick(r.id, e.target.value)} className={inputCls}>
                             <option value="">Product…</option>
                             {MASTER_PRODUCTS.map((p) => (
@@ -399,7 +399,7 @@ export default function MasterPage() {
                             />
                           )}
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-2 max-sm:col-start-2 max-sm:px-0 max-sm:py-1 max-sm:empty:hidden">
                           {r.product && (
                             <select value={r.pattern} onChange={(e) => patchRow(r.id, { pattern: e.target.value })} className={inputCls}>
                               <option value="">Pattern…</option>
@@ -412,20 +412,20 @@ export default function MasterPage() {
                             </select>
                           )}
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-2 max-sm:col-start-2 max-sm:px-0 max-sm:py-1 max-sm:empty:hidden">
                           {r.product && (
                             <button
                               onClick={() => patchRow(r.id, { sizesOpen: !r.sizesOpen })}
-                              className="rounded bg-zinc-800 px-3 py-1 text-xs text-cyan-300 hover:bg-zinc-700"
+                              className="rounded bg-zinc-800 px-3 py-1 text-xs text-cyan-300 hover:bg-zinc-700 max-sm:w-full max-sm:py-2.5"
                             >
                               Sizes ({r.sizes.length}) {r.sizesOpen ? '▾' : '▸'}
                             </button>
                           )}
                         </td>
-                        <td className="px-3 py-2">
+                        <td className="px-3 py-2 max-sm:col-start-3 max-sm:row-start-1 max-sm:px-1">
                           <button
                             onClick={() => setRows((cur) => (cur.length > 1 ? cur.filter((x) => x.id !== r.id) : cur))}
-                            className="rounded p-1 text-zinc-500 hover:bg-red-500/20 hover:text-red-400"
+                            className="rounded p-1 text-zinc-500 hover:bg-red-500/20 hover:text-red-400 max-sm:p-2.5"
                             title="Remove product"
                           >
                             <X className="h-4 w-4" />
@@ -434,12 +434,12 @@ export default function MasterPage() {
                       </tr>
 
                       {r.product && r.sizesOpen ? (
-                        <tr className="border-b border-zinc-800/60 bg-zinc-900/60">
-                          <td />
-                          <td colSpan={4} className="px-3 py-3">
-                            <div className="rounded-lg border border-cyan-900/60 bg-zinc-900 p-3">
-                              <table className="w-full text-xs">
-                                <thead>
+                        <tr className="border-b border-zinc-800/60 bg-zinc-900/60 max-sm:block">
+                          <td className="max-sm:hidden" />
+                          <td colSpan={4} className="px-3 py-3 max-sm:block max-sm:px-2">
+                            <div className="rounded-lg border border-cyan-900/60 bg-zinc-900 p-3 max-sm:p-2">
+                              <table className="w-full text-xs max-sm:block">
+                                <thead className="max-sm:hidden">
                                   <tr className="text-left text-zinc-500">
                                     <th className="px-1 pb-1">Size</th>
                                     <th className="px-1 pb-1">Qty</th>
@@ -448,20 +448,22 @@ export default function MasterPage() {
                                     <th className="px-1 pb-1" />
                                   </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="max-sm:block">
                                   {r.sizes.map((s) => (
-                                    <tr key={s.id} className="border-t border-zinc-800">
-                                      <td className="px-1 py-1">
+                                    <tr key={s.id} className="border-t border-zinc-800 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.25rem] max-sm:items-start max-sm:py-1">
+                                      <td className="px-1 py-1 max-sm:col-start-1 max-sm:row-start-1">
+                                        <span className="mb-0.5 block text-[10px] uppercase text-zinc-500 sm:hidden">Size</span>
                                         <input
                                           value={s.size}
                                           onChange={(e) =>
                                             patchRow(r.id, { sizes: r.sizes.map((x) => (x.id === s.id ? { ...x, size: e.target.value } : x)) })
                                           }
-                                          className={`${inputCls} font-tech w-20`}
+                                          className={`${inputCls} font-tech w-20 max-sm:w-full`}
                                           placeholder="18 / M / XL"
                                         />
                                       </td>
-                                      <td className="px-1 py-1">
+                                      <td className="px-1 py-1 max-sm:col-start-2 max-sm:row-start-1">
+                                        <span className="mb-0.5 block text-[10px] uppercase text-zinc-500 sm:hidden">Qty</span>
                                         <input
                                           type="number"
                                           min="0"
@@ -469,16 +471,17 @@ export default function MasterPage() {
                                           onChange={(e) =>
                                             patchRow(r.id, { sizes: r.sizes.map((x) => (x.id === s.id ? { ...x, qty: e.target.value } : x)) })
                                           }
-                                          className={`${inputCls} w-20 text-right`}
+                                          className={`${inputCls} w-20 text-right max-sm:w-full`}
                                         />
                                       </td>
-                                      <td className="px-1 py-1">
+                                      <td className="px-1 py-1 max-sm:col-start-1 max-sm:row-start-2">
+                                        <span className="mb-0.5 block text-[10px] uppercase text-zinc-500 sm:hidden">Color</span>
                                         <select
                                           value={s.color}
                                           onChange={(e) =>
                                             patchRow(r.id, { sizes: r.sizes.map((x) => (x.id === s.id ? { ...x, color: e.target.value } : x)) })
                                           }
-                                          className={`${inputCls} w-32`}
+                                          className={`${inputCls} w-32 max-sm:w-full`}
                                         >
                                           <option value="">Color…</option>
                                           {MASTER_COLORS.map((c) => (
@@ -491,18 +494,19 @@ export default function MasterPage() {
                                             onChange={(e) =>
                                               patchRow(r.id, { sizes: r.sizes.map((x) => (x.id === s.id ? { ...x, colorCustom: e.target.value } : x)) })
                                             }
-                                            className={`${inputCls} mt-1 w-32`}
+                                            className={`${inputCls} mt-1 w-32 max-sm:w-full`}
                                             placeholder="Custom color"
                                           />
                                         )}
                                       </td>
-                                      <td className="px-1 py-1">
+                                      <td className="px-1 py-1 max-sm:col-start-2 max-sm:row-start-2">
+                                        <span className="mb-0.5 block text-[10px] uppercase text-zinc-500 sm:hidden">Fabric</span>
                                         <select
                                           value={s.fabric}
                                           onChange={(e) =>
                                             patchRow(r.id, { sizes: r.sizes.map((x) => (x.id === s.id ? { ...x, fabric: e.target.value } : x)) })
                                           }
-                                          className={`${inputCls} w-32`}
+                                          className={`${inputCls} w-32 max-sm:w-full`}
                                         >
                                           <option value="">Fabric…</option>
                                           {MASTER_FABRICS.map((f) => (
@@ -515,15 +519,15 @@ export default function MasterPage() {
                                             onChange={(e) =>
                                               patchRow(r.id, { sizes: r.sizes.map((x) => (x.id === s.id ? { ...x, fabricCustom: e.target.value } : x)) })
                                             }
-                                            className={`${inputCls} mt-1 w-32`}
+                                            className={`${inputCls} mt-1 w-32 max-sm:w-full`}
                                             placeholder="Custom fabric"
                                           />
                                         )}
                                       </td>
-                                      <td className="px-1 py-1">
+                                      <td className="px-1 py-1 max-sm:col-start-3 max-sm:row-start-1 max-sm:pt-5">
                                         <button
                                           onClick={() => patchRow(r.id, { sizes: r.sizes.filter((x) => x.id !== s.id) })}
-                                          className="rounded p-1 text-zinc-500 hover:bg-red-500/20 hover:text-red-400"
+                                          className="rounded p-1 text-zinc-500 hover:bg-red-500/20 hover:text-red-400 max-sm:p-2"
                                         >
                                           <X className="h-3.5 w-3.5" />
                                         </button>
@@ -534,7 +538,7 @@ export default function MasterPage() {
                               </table>
                               <button
                                 onClick={() => patchRow(r.id, { sizes: [...r.sizes, emptySize()] })}
-                                className="mt-2 inline-flex items-center gap-1 rounded bg-cyan-500/20 px-2.5 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/30"
+                                className="mt-2 inline-flex items-center gap-1 rounded bg-cyan-500/20 px-2.5 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/30 max-sm:w-full max-sm:justify-center max-sm:py-2.5"
                               >
                                 <Plus className="h-3.5 w-3.5" /> Add Size
                               </button>
@@ -548,20 +552,20 @@ export default function MasterPage() {
               </table>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2">
               <button
                 onClick={() => setRows((cur) => [...cur, emptyProduct()])}
-                className="inline-flex items-center gap-1 rounded bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-700"
+                className="inline-flex items-center gap-1 rounded bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-700 max-sm:justify-center max-sm:py-3"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Product
               </button>
-              <button onClick={() => doSave(false)} className="inline-flex items-center gap-1 rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500">
+              <button onClick={() => doSave(false)} className="inline-flex items-center gap-1 rounded bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 max-sm:justify-center max-sm:py-3">
                 <Save className="h-3.5 w-3.5" /> 💾 SAVE
               </button>
-              <button onClick={() => doSave(true)} className="inline-flex items-center gap-1 rounded bg-zinc-800 px-4 py-1.5 text-xs font-semibold text-zinc-100 hover:bg-zinc-700">
+              <button onClick={() => doSave(true)} className="inline-flex items-center gap-1 rounded bg-zinc-800 px-4 py-1.5 text-xs font-semibold text-zinc-100 hover:bg-zinc-700 max-sm:justify-center max-sm:py-3">
                 <Printer className="h-3.5 w-3.5" /> 🖨 PRINT
               </button>
-              <button onClick={clearForm} className="inline-flex items-center gap-1 rounded bg-zinc-800 px-4 py-1.5 text-xs font-semibold text-zinc-100 hover:bg-zinc-700">
+              <button onClick={clearForm} className="inline-flex items-center gap-1 rounded bg-zinc-800 px-4 py-1.5 text-xs font-semibold text-zinc-100 hover:bg-zinc-700 max-sm:justify-center max-sm:py-3">
                 <RotateCcw className="h-3.5 w-3.5" /> ↻ CLEAR
               </button>
             </div>
@@ -570,13 +574,13 @@ export default function MasterPage() {
 
         {tab === 'history' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-3 max-sm:gap-2">
               {[
                 { label: 'Total Records', value: stats.total },
                 { label: 'Today', value: stats.today },
                 { label: 'This Week', value: stats.week },
               ].map((s) => (
-                <div key={s.label} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-center">
+                <div key={s.label} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-center max-sm:p-2">
                   <div className="font-tech text-2xl font-bold text-cyan-300">{s.value}</div>
                   <div className="text-xs uppercase text-zinc-500">{s.label}</div>
                 </div>
@@ -667,7 +671,7 @@ export default function MasterPage() {
                 </div>
               )}
               {filter && (
-                <div className="mt-3 flex items-center gap-2 rounded bg-zinc-800/60 px-3 py-2 text-xs text-zinc-300">
+                <div className="mt-3 flex items-center gap-2 max-sm:flex-wrap rounded bg-zinc-800/60 px-3 py-2 text-xs text-zinc-300">
                   Showing results for: <b className="text-cyan-300">{filter.value}</b> — {filtered.length} record(s) found
                   <button onClick={() => setFilter(null)} className="ml-auto rounded bg-zinc-700 px-2 py-0.5 hover:bg-zinc-600">✕ Clear Filter</button>
                 </div>
@@ -676,20 +680,20 @@ export default function MasterPage() {
 
             {/* search + bulk */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
+              <div className="relative max-sm:min-w-0 max-sm:flex-1">
                 <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search MC No, Party No, Remarks…"
-                  className={`${inputCls} w-72 pl-8`}
+                  className={`${inputCls} w-72 pl-8 max-sm:w-full`}
                 />
               </div>
               <button onClick={() => setBulk((b) => !b)} className="rounded bg-zinc-800 p-2 text-zinc-300 hover:bg-zinc-700" title="Bulk mode">
                 <EllipsisVertical className="h-4 w-4" />
               </button>
               {bulk && (
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs max-sm:w-full">
                   <button onClick={() => setSelected(new Set(filtered.map((h) => h.id)))} className="rounded bg-zinc-800 px-2 py-1 hover:bg-zinc-700">Select All</button>
                   <button onClick={() => setSelected(new Set())} className="rounded bg-zinc-800 px-2 py-1 hover:bg-zinc-700">Deselect All</button>
                   <span className="text-zinc-400">Selected: {selected.size}</span>
@@ -699,16 +703,16 @@ export default function MasterPage() {
               )}
               <button
                 onClick={() => printAllHistory(filtered, totalFilteredQty)}
-                className="ml-auto inline-flex items-center gap-1 rounded bg-zinc-800 px-3 py-1.5 text-xs text-zinc-100 hover:bg-zinc-700"
+                className="ml-auto inline-flex items-center gap-1 rounded bg-zinc-800 px-3 py-1.5 text-xs text-zinc-100 hover:bg-zinc-700 max-sm:w-full max-sm:justify-center max-sm:py-2.5"
               >
                 <Printer className="h-3.5 w-3.5" /> 🖨 Print All History
               </button>
             </div>
 
             {/* table */}
-            <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
-              <table className="w-full min-w-[900px] text-sm">
-                <thead>
+            <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900 max-sm:overflow-visible">
+              <table className="w-full text-sm sm:min-w-[900px] max-sm:block">
+                <thead className="max-sm:hidden">
                   <tr className="border-b border-zinc-800 text-left text-[11px] uppercase text-zinc-500">
                     {bulk && <th className="w-10 px-2 py-2" />}
                     <th className="px-3 py-2">MC No.</th>
@@ -720,9 +724,9 @@ export default function MasterPage() {
                     <th className="px-3 py-2">Action</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="max-sm:block">
                   {filtered.length === 0 && (
-                    <tr><td colSpan={8} className="px-3 py-8 text-center text-zinc-500">No master copies found.</td></tr>
+                    <tr className="max-sm:block"><td colSpan={8} className="px-3 py-8 text-center text-zinc-500 max-sm:block">No master copies found.</td></tr>
                   )}
                   {filtered.map((h, i) => {
                     const items = h.items_json || [];
@@ -730,17 +734,17 @@ export default function MasterPage() {
                     const isOpen = expanded === h.id;
                     return (
                       <Fragment key={h.id}>
-                        <tr className={`border-b border-zinc-800/60 ${i % 2 ? 'bg-zinc-900' : 'bg-zinc-900/60'}`}>
+                        <tr className={`border-b border-zinc-800/60 ${i % 2 ? 'bg-zinc-900' : 'bg-zinc-900/60'} max-sm:grid max-sm:grid-cols-2 max-sm:py-2`}>
                           {bulk && (
-                            <td className="px-2 py-2">
-                              <input type="checkbox" checked={selected.has(h.id)} onChange={() => toggleSelect(h.id)} />
+                            <td className="px-2 py-2 max-sm:col-span-2 max-sm:px-3">
+                              <input type="checkbox" className="max-sm:h-5 max-sm:w-5" checked={selected.has(h.id)} onChange={() => toggleSelect(h.id)} />
                             </td>
                           )}
-                          <td className="px-3 py-2 font-tech text-cyan-300">{h.mc_no}</td>
-                          <td className="px-3 py-2">{toDMY(h.order_date)}</td>
-                          <td className={`px-3 py-2 ${h.delivery_date ? 'text-amber-300' : 'text-zinc-500'}`}>{h.delivery_date ? toDMY(h.delivery_date) : '—'}</td>
-                          <td className="px-3 py-2">{h.party_no || '—'}</td>
-                          <td className="px-3 py-2">
+                          <td className="px-3 py-2 font-tech text-cyan-300 max-sm:before:block max-sm:before:text-[10px] max-sm:before:uppercase max-sm:before:text-zinc-500 max-sm:before:content-['MC_No.']">{h.mc_no}</td>
+                          <td className="px-3 py-2 max-sm:before:block max-sm:before:text-[10px] max-sm:before:uppercase max-sm:before:text-zinc-500 max-sm:before:content-['Order_Date']">{toDMY(h.order_date)}</td>
+                          <td className={`px-3 py-2 ${h.delivery_date ? 'text-amber-300' : 'text-zinc-500'} max-sm:before:block max-sm:before:text-[10px] max-sm:before:uppercase max-sm:before:text-zinc-500 max-sm:before:content-['Delivery_Date']`}>{h.delivery_date ? toDMY(h.delivery_date) : '—'}</td>
+                          <td className="px-3 py-2 max-sm:break-words max-sm:before:block max-sm:before:text-[10px] max-sm:before:uppercase max-sm:before:text-zinc-500 max-sm:before:content-['Party_No.']">{h.party_no || '—'}</td>
+                          <td className="px-3 py-2 max-sm:col-span-2 max-sm:before:block max-sm:before:text-[10px] max-sm:before:uppercase max-sm:before:text-zinc-500 max-sm:before:content-['Products_&_Qty']">
                             <div className="flex flex-wrap gap-1">
                               {items.map((it, k) => (
                                 <span key={k} className="rounded bg-zinc-800 px-1.5 py-0.5 text-[11px] text-zinc-300">
@@ -750,22 +754,22 @@ export default function MasterPage() {
                             </div>
                             <div className="mt-1 flex items-center gap-2 text-[11px] text-zinc-500">
                               {items.length} item(s) — Total: {totalQty}
-                              <button onClick={() => setExpanded(isOpen ? null : h.id)} className="text-cyan-400 hover:text-cyan-300">
+                              <button onClick={() => setExpanded(isOpen ? null : h.id)} className="text-cyan-400 hover:text-cyan-300 max-sm:py-2">
                                 ▼ View Sizes
                               </button>
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-zinc-400">{h.remarks || '—'}</td>
-                          <td className="px-3 py-2">
-                            <div className="flex gap-1">
-                              <button onClick={() => printOne(h)} className="rounded bg-zinc-800 px-2 py-1 text-xs hover:bg-zinc-700" title="Print">🖨</button>
-                              <button onClick={() => delOne(h)} className="rounded bg-red-600/80 px-2 py-1 text-xs text-white hover:bg-red-500" title="Delete">🗑</button>
+                          <td className="px-3 py-2 text-zinc-400 max-sm:col-span-2 max-sm:break-words max-sm:before:block max-sm:before:text-[10px] max-sm:before:uppercase max-sm:before:text-zinc-500 max-sm:before:content-['Remarks']">{h.remarks || '—'}</td>
+                          <td className="px-3 py-2 max-sm:col-span-2">
+                            <div className="flex gap-1 max-sm:gap-2">
+                              <button onClick={() => printOne(h)} className="rounded bg-zinc-800 px-2 py-1 text-xs hover:bg-zinc-700 max-sm:flex-1 max-sm:py-2.5" title="Print">🖨</button>
+                              <button onClick={() => delOne(h)} className="rounded bg-red-600/80 px-2 py-1 text-xs text-white hover:bg-red-500 max-sm:flex-1 max-sm:py-2.5" title="Delete">🗑</button>
                             </div>
                           </td>
                         </tr>
                         {isOpen && (
-                          <tr className="border-b border-zinc-800/60 bg-zinc-950/60">
-                            <td colSpan={bulk ? 8 : 7} className="px-6 py-3">
+                          <tr className="border-b border-zinc-800/60 bg-zinc-950/60 max-sm:block">
+                            <td colSpan={bulk ? 8 : 7} className="px-6 py-3 max-sm:block max-sm:px-2">
                               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                                 {items.map((it, k) => (
                                   <div key={k} className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">

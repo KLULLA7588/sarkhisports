@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronDown, UserCircle } from 'lucide-react';
+import { ChevronDown, Menu as MenuIcon, UserCircle, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 type Item = { label: string; href: string };
@@ -40,24 +40,33 @@ export const NAV_MENUS: Menu[] = [
 
 export default function TopNav() {
   const [open, setOpen] = useState<string | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(null);
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(null);
+        setMobileOpen(false);
+      }
     };
     document.addEventListener('mousedown', onDoc);
     return () => document.removeEventListener('mousedown', onDoc);
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-900/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-        <Link href="/home" className="text-lg font-bold tracking-wide text-cyan-400">
+    <header ref={ref} className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-900/95 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 md:px-4">
+        <Link
+          href="/home"
+          onClick={() => setMobileOpen(false)}
+          className="truncate text-base font-bold tracking-wide text-cyan-400 md:text-lg"
+        >
           SARTHI SPORTS WEAR
         </Link>
-        <div className="flex items-center gap-1" ref={ref}>
-          <nav className="flex items-center">
+        <div className="flex shrink-0 items-center gap-1">
+          {/* Laptop / tablet menu */}
+          <nav className="hidden items-center md:flex">
             {NAV_MENUS.map((m) => (
               <div key={m.label} className="relative">
                 <button
@@ -87,12 +96,44 @@ export default function TopNav() {
           <Link
             href="/account"
             title="Account"
-            className="ml-2 rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-cyan-300"
+            className="rounded-full p-2 text-zinc-300 hover:bg-zinc-800 hover:text-cyan-300 md:ml-2"
           >
             <UserCircle className="h-7 w-7" />
           </Link>
+          {/* Phone menu button */}
+          <button
+            onClick={() => setMobileOpen((v) => !v)}
+            className="rounded p-2 text-zinc-200 hover:bg-zinc-800 md:hidden"
+            aria-label="Menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-7 w-7" /> : <MenuIcon className="h-7 w-7" />}
+          </button>
         </div>
       </div>
+
+      {/* Phone menu */}
+      {mobileOpen && (
+        <nav className="max-h-[calc(100vh-3.5rem)] overflow-y-auto border-t border-zinc-800 bg-zinc-900 px-3 pb-4 md:hidden">
+          {NAV_MENUS.map((m) => (
+            <div key={m.label} className="pt-3">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-cyan-400">{m.label}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {m.items.map((it) => (
+                  <Link
+                    key={it.href}
+                    href={it.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-[48px] items-center rounded-lg bg-zinc-800 px-3 py-2 text-sm text-zinc-100 active:bg-zinc-700"
+                  >
+                    {it.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

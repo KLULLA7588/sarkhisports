@@ -178,15 +178,15 @@ export default function McAlarmBox() {
   const allMade = items.every((r) => billMade[r.mc_no]);
 
   return (
-    <div className="fixed bottom-4 left-4 z-[500] anim-slide-up">
+    <div className="fixed bottom-4 left-4 z-[500] anim-slide-up max-sm:bottom-2 max-sm:left-2">
       {minimized ? (
         <button
           onClick={() => setMinimized(false)}
-          className="anim-pulse-dot h-10 w-10 rounded-full border-2 border-orange-500 bg-orange-500/30 shadow-lg"
+          className="anim-pulse-dot h-10 w-10 max-sm:h-12 max-sm:w-12 rounded-full border-2 border-orange-500 bg-orange-500/30 shadow-lg"
           title="Unbilled MCs — click to restore"
         />
       ) : (
-        <div className="w-[380px] overflow-hidden rounded-lg border-2 border-orange-500 bg-zinc-900 shadow-2xl">
+        <div className="w-[380px] max-sm:w-[calc(100vw-1rem)] overflow-hidden rounded-lg border-2 border-orange-500 bg-zinc-900 shadow-2xl">
           <div className="flex items-center justify-between bg-orange-500/15 px-3 py-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-orange-300">
               <span className={`h-2 w-2 rounded-full bg-orange-500 ${allMade ? '' : 'anim-blink'}`} />
@@ -194,19 +194,19 @@ export default function McAlarmBox() {
             </div>
             <button
               onClick={() => setMinimized(true)}
-              className="rounded px-2 text-orange-300 hover:bg-orange-500/20"
+              className="rounded px-2 max-sm:px-4 max-sm:py-2 text-orange-300 hover:bg-orange-500/20"
               title="Minimize"
             >
               −
             </button>
           </div>
-          <ul className="max-h-64 divide-y divide-zinc-800 overflow-y-auto">
+          <ul className="max-h-64 max-sm:max-h-[40dvh] divide-y divide-zinc-800 overflow-y-auto">
             {items.map((r) => {
               const made = billMade[r.mc_no];
               return (
                 <li
                   key={r.mc_no}
-                  className={`flex items-center justify-between gap-2 px-3 py-2 text-sm transition-all duration-300 ${
+                  className={`flex items-center justify-between gap-2 max-sm:flex-wrap px-3 py-2 text-sm transition-all duration-300 ${
                     made ? 'border-l-4 border-emerald-500 bg-emerald-500/10' : 'border-l-4 border-transparent'
                   } ${removing === r.mc_no ? 'opacity-0' : 'opacity-100'}`}
                 >
@@ -224,14 +224,14 @@ export default function McAlarmBox() {
                   {made ? (
                     <button
                       onClick={() => removeItem(r.mc_no)}
-                      className="rounded bg-emerald-600 px-2 py-1 text-xs text-white hover:bg-emerald-500"
+                      className="rounded bg-emerald-600 px-2 py-1 text-xs text-white hover:bg-emerald-500 max-sm:w-full max-sm:py-2.5"
                     >
                       ✕ Bill Made — Remove
                     </button>
                   ) : (
                     <Link
                       href={`/sales?from_mc=${encodeURIComponent(r.mc_no)}&party=${encodeURIComponent(r.party_no || '')}`}
-                      className="rounded bg-orange-500 px-2 py-1 text-xs font-semibold text-black hover:bg-orange-400"
+                      className="rounded bg-orange-500 px-2 py-1 text-xs font-semibold text-black hover:bg-orange-400 max-sm:px-4 max-sm:py-2.5"
                     >
                       Make Bill
                     </Link>
@@ -240,21 +240,21 @@ export default function McAlarmBox() {
               );
             })}
           </ul>
-          <div className="flex items-center justify-between gap-2 border-t border-zinc-800 bg-zinc-900 px-3 py-2">
+          <div className="flex items-center justify-between gap-2 border-t border-zinc-800 bg-zinc-900 px-3 py-2 max-sm:flex-wrap">
             <div className="text-[11px] text-zinc-500">
               {soundBlocked ? 'Click anywhere to enable sound' : made0(allMade)}
             </div>
             <div className="flex gap-1">
               {soundOn ? (
-                <button onClick={stopSound} className="rounded bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700">
+                <button onClick={stopSound} className="rounded bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700 max-sm:px-3 max-sm:py-2.5">
                   Mute
                 </button>
               ) : (
-                <button onClick={startSound} className="rounded bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700">
+                <button onClick={startSound} className="rounded bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700 max-sm:px-3 max-sm:py-2.5">
                   Unmute
                 </button>
               )}
-              <button onClick={dismissAll} className="rounded bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700">
+              <button onClick={dismissAll} className="rounded bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700 max-sm:px-3 max-sm:py-2.5">
                 Dismiss All
               </button>
             </div>
