@@ -239,3 +239,19 @@
     max-width: 100% !important;
   }
 }
+/* =========================================================
+   MOBILE — stay still (no bounce / zoom) and slightly larger text
+   ========================================================= */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+@media screen and (max-width: 767px) {
+  .text-xs { font-size: 0.95rem; line-height: 1.35rem; }
+  .text-sm { font-size: 1.05rem; line-height: 1.5rem; }
+  .text-base { font-size: 1.1rem; }
+}
