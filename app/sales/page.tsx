@@ -83,7 +83,7 @@ export default function SalesPage() {
   const [deliveryDate, setDeliveryDate] = useState('');
   const [advanceDate, setAdvanceDate] = useState('');
   const [remarks, setRemarks] = useState('');
-  const [rows, setRows] = useState<ProductRow[]>(() => seedRows(12));
+  const [rows, setRows] = useState<ProductRow[]>(() => seedRows(2));
   const [activeRowId, setActiveRowId] = useState<number | null>(null);
   const [logoRate, setLogoRate] = useState('');
   const [backRate, setBackRate] = useState('');
