@@ -83,7 +83,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
       {children}
       {state?.open && (
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 max-sm:p-3"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && state.buttons && state.buttons.length) {
               const primary = state.buttons.find((b) => b.variant === 'primary') ?? state.buttons[state.buttons.length - 1];
@@ -92,23 +92,23 @@ export function DialogProvider({ children }: { children: ReactNode }) {
             }
           }}
         >
-          <div className="w-full max-w-md rounded-lg border border-zinc-700 bg-zinc-900 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-zinc-800 px-5 py-4">
-              <div className="flex items-center gap-3">
+          <div className="w-full max-w-md rounded-lg border border-zinc-700 bg-zinc-900 shadow-2xl flex max-h-[calc(100dvh-2rem)] flex-col max-sm:rounded-2xl">
+            <div className="flex items-start justify-between border-b border-zinc-800 px-5 py-4 max-sm:gap-2 max-sm:px-4 max-sm:py-3">
+              <div className="flex items-center gap-3 max-sm:min-w-0">
                 {iconEl}
-                <h3 className="font-semibold text-zinc-100">{state.title}</h3>
+                <h3 className="font-semibold text-zinc-100 max-sm:min-w-0 max-sm:break-words">{state.title}</h3>
               </div>
               <button
                 onClick={() => close(false)}
-                className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
+                className="rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200 max-sm:shrink-0 max-sm:p-2.5"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="px-5 py-4 text-sm leading-relaxed text-zinc-300">{state.message}</div>
+            <div className="px-5 py-4 text-sm leading-relaxed text-zinc-300 min-h-0 overflow-y-auto break-words max-sm:px-4">{state.message}</div>
             {state.buttons && state.buttons.length > 0 && (
-              <div className="flex justify-end gap-2 border-t border-zinc-800 px-5 py-3">
+              <div className="flex justify-end gap-2 border-t border-zinc-800 px-5 py-3 max-sm:px-4">
                 {state.buttons.map((b, i) => (
                   <button
                     key={i}
@@ -116,7 +116,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
                       b.onClick?.();
                       close(b.variant === 'ghost' ? false : true);
                     }}
-                    className={`rounded px-4 py-2 text-sm transition-colors ${btnClass(b.variant)}`}
+                    className={`rounded px-4 py-2 text-sm transition-colors max-sm:min-h-11 max-sm:flex-1 ${btnClass(b.variant)}`}
                   >
                     {b.label}
                   </button>

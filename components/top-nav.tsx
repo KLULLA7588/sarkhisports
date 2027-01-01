@@ -114,7 +114,7 @@ export default function TopNav() {
 
       {/* Phone menu */}
       {mobileOpen && (
-        <nav className="max-h-[calc(100vh-3.5rem)] overflow-y-auto border-t border-zinc-800 bg-zinc-900 px-3 pb-4 md:hidden">
+        <nav className="max-h-[calc(100vh-3.5rem)] max-sm:max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-zinc-800 bg-zinc-900 px-3 pb-4 md:hidden">
           {NAV_MENUS.map((m) => (
             <div key={m.label} className="pt-3">
               <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-cyan-400">{m.label}</p>

@@ -26,9 +26,9 @@ import {
 } from '@/components/sales/size-panel';
 
 const inputCls =
-  'w-full rounded-lg border-2 border-zinc-600 bg-zinc-800 px-4 py-3 text-lg text-white outline-none focus:border-cyan-500';
+  'w-full rounded-lg border-2 border-zinc-600 bg-zinc-800 px-4 py-3 text-lg text-white outline-none focus:border-cyan-500 max-sm:min-h-11 max-sm:min-w-0 max-sm:border max-sm:px-3 max-sm:py-2 max-sm:text-base';
 
-const labelCls = 'mb-2 block text-base font-semibold uppercase tracking-wide text-white';
+const labelCls = 'mb-2 block text-base font-semibold uppercase tracking-wide text-white max-sm:mb-1 max-sm:text-[11px] max-sm:tracking-wide max-sm:text-zinc-400';
 
 let idCounter = 1;
 function nextId() {
@@ -49,6 +49,26 @@ function seedRows(n: number): ProductRow[] {
 }
 
 type PayRow = { id: number; mode: string; amount: string };
+
+// Reads saved orders and returns the next free invoice number (null if the list can't be loaded)
+async function loadInvoiceNumbers(): Promise<{ used: Set<string>; next: string } | null> {
+  try {
+    const res = await fetch('/api/orders/list', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data: { rows?: { invoice_no?: string | null }[] } = await res.json();
+    const used = new Set<string>();
+    let max = 17999;
+    (data.rows || []).forEach((r) => {
+      const no = r.invoice_no || '';
+      used.add(no);
+      const m = /^INV-(\d+)$/.exec(no);
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    return { used, next: `INV-${max + 1}` };
+  } catch {
+    return null;
+  }
+}
 
 export default function SalesPage() {
   const dialog = useDialog();
@@ -74,11 +94,12 @@ export default function SalesPage() {
   const [balance, setBalance] = useState(0);
   const [success, setSuccess] = useState('');
   const [saving, setSaving] = useState(false);
+  const savedHere = useRef(new Set<string>());
 
   const totalsRef = useRef({ gross: 0, items: 0, totalQty: 0, tshirtQty: 0, totalPrint: 0, net: 0 });
 
   useEffect(() => {
-    setInvoiceNo(`INV-${Math.floor(18000 + Math.random() * 1000)}`);
+    loadInvoiceNumbers().then((n) => setInvoiceNo(n ? n.next : `INV-${Math.floor(18000 + Math.random() * 1000)}`));
     setEntryNo(Math.floor(Math.random() * 900) + 100);
     setOrderDate(todayISO());
   }, []);
@@ -319,6 +340,14 @@ export default function SalesPage() {
       return;
     }
     setSaving(true);
+    // another phone or computer may have used this number since the page was opened
+    const latest = await loadInvoiceNumbers();
+    if (latest && !savedHere.current.has(invoiceNo) && (!invoiceNo || latest.used.has(invoiceNo))) {
+      setSaving(false);
+      setInvoiceNo(latest.next);
+      await dialog.alert('Invoice Number Changed', `${invoiceNo || 'The number'} is not available. This order is now ${latest.next}. Press Confirm Order again.`, 'warn');
+      return;
+    }
     const t = totalsRef.current;
     const res = await saveOrder({
       customer_name: customer,
@@ -332,7 +361,7 @@ export default function SalesPage() {
       discount_pct: Math.min(100, Math.max(0, Number(discPct) || 0)),
       discount_flat: Math.max(0, Number(discFlat) || 0),
       extra_charges: Math.max(0, Number(gstPct) || 0) > 0
-        ? Math.max(0, ((t.gross + t.totalPrint - (t.gross * (Number(gstPct) || 0)) / 100 - (Number(discFlat) || 0)) * (Number(gstPct) || 0)) / 100)
+        ? Math.max(0, ((t.gross + t.totalPrint - (t.gross * Math.min(100, Math.max(0, Number(discPct) || 0))) / 100 - Math.max(0, Number(discFlat) || 0)) * (Number(gstPct) || 0)) / 100)
         : 0,
       print_charges: t.totalPrint,
       gross_amount: t.gross,
@@ -356,6 +385,7 @@ export default function SalesPage() {
       await dialog.alert('Save Failed', res.error || 'Could not save the order.', 'warn');
       return;
     }
+    savedHere.current.add(invoiceNo);
     setSuccess(`Order saved! ${items.length} item(s) saved for Invoice ${invoiceNo}.`);
     if (fromMc) {
       localStorage.setItem(`mc_bill_made_${fromMc}`, '1');
@@ -546,7 +576,8 @@ export default function SalesPage() {
       'Clear'
     );
     if (!ok) return;
-    setInvoiceNo(`INV-${Number(invoiceNo.replace('INV-', '')) + 1}`);
+    const latest = await loadInvoiceNumbers();
+    setInvoiceNo(latest ? latest.next : `INV-${Number(invoiceNo.replace('INV-', '')) + 1}`);
     setCustomer('');
     setRemarks('');
     setAdvanceDate('');
@@ -685,54 +716,54 @@ export default function SalesPage() {
   return (
     <div className="min-h-screen bg-zinc-950 font-barlow text-white">
       {/* top bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b-2 border-zinc-700 bg-zinc-900 px-6 py-3 text-lg">
-        <div className="flex items-center gap-4">
- <Link href="/home" className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-600 bg-zinc-800 px-4 py-2 font-semibold text-cyan-300 hover:bg-zinc-700">
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b-2 border-zinc-700 bg-zinc-900 px-6 py-3 text-lg max-sm:flex-wrap max-sm:gap-2 max-sm:px-2 max-sm:py-2 max-sm:text-xs">
+        <div className="flex items-center gap-4 max-sm:w-full max-sm:justify-between max-sm:gap-2">
+ <Link href="/home" className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-600 bg-zinc-800 px-4 py-2 font-semibold text-cyan-300 hover:bg-zinc-700 max-sm:gap-1 max-sm:border max-sm:px-2.5 max-sm:py-2">
             <ArrowLeft className="h-5 w-5" /> Back
           </Link>
 
-          <span className="font-tech rounded-lg bg-cyan-500/20 px-4 py-2 font-semibold text-cyan-200">Entry No. {entryNo}</span>
-          <span className="font-tech rounded-lg bg-zinc-800 px-4 py-2 text-white">Invoice: <b className="text-cyan-300">{invoiceNo}</b></span>
+          <span className="font-tech rounded-lg bg-cyan-500/20 px-4 py-2 font-semibold text-cyan-200 max-sm:px-2">Entry No. {entryNo}</span>
+          <span className="font-tech rounded-lg bg-zinc-800 px-4 py-2 text-white max-sm:px-2">Invoice: <b className="text-cyan-300">{invoiceNo}</b></span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="rounded-full bg-zinc-800 px-4 py-2 text-white">User: ADMIN</span>
-          <span className="font-tech rounded-full bg-zinc-800 px-4 py-2 text-white"><Clock /></span>
+        <div className="flex items-center gap-3 max-sm:w-full max-sm:justify-between">
+          <span className="rounded-full bg-zinc-800 px-4 py-2 text-white max-sm:px-3 max-sm:py-1">User: ADMIN</span>
+          <span className="font-tech rounded-full bg-zinc-800 px-4 py-2 text-white max-sm:px-3 max-sm:py-1"><Clock /></span>
         </div>
       </div>
 
-      <main className="w-full px-6 py-6">
+      <main className="w-full px-6 py-6 max-sm:px-2 max-sm:pb-24 max-sm:pt-3">
         {/* header panel */}
-        <div className="rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-6">
+        <div className="rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-6 max-sm:border max-sm:p-3">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-zinc-700 pb-4">
             <div>
-              <h1 className="font-tech text-3xl font-bold text-cyan-400">{SHOP_NAME}</h1>
-              <p className="font-tech mt-1 text-base text-zinc-200">{SALES_BILL_HEADER}</p>
+              <h1 className="font-tech text-3xl font-bold text-cyan-400 max-sm:text-xl">{SHOP_NAME}</h1>
+              <p className="font-tech mt-1 text-base text-zinc-200 max-sm:text-xs max-sm:text-zinc-400">{SALES_BILL_HEADER}</p>
             </div>
             <div className="flex gap-1">
-              <span className="font-tech rounded-lg border-2 border-zinc-600 bg-zinc-800 px-5 py-2 text-lg font-semibold text-cyan-300">
+              <span className="font-tech rounded-lg border-2 border-zinc-600 bg-zinc-800 px-5 py-2 text-lg font-semibold text-cyan-300 max-sm:border max-sm:px-3 max-sm:py-1 max-sm:text-xs">
                 Detail Stock
               </span>
             </div>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6 max-sm:mt-3 max-sm:gap-3">
             <label className="col-span-2">
               <span className={labelCls}>Customer Name *</span>
               <input id="customer-name" value={customer} onChange={(e) => setCustomer(e.target.value)}
                 className={`${inputCls} font-semibold`} placeholder="Customer name" />
             </label>
-            <label>
+            <label className="max-sm:min-w-0">
               <span className={labelCls}>Order Date</span>
               <input type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} className={inputCls} />
             </label>
-            <label>
+            <label className="max-sm:min-w-0">
               <span className={labelCls}>Delivery Date</span>
               <input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className={inputCls} />
             </label>
-            <label>
+            <label className="max-sm:min-w-0">
               <span className={labelCls}>Advance Date</span>
               <input type="date" value={advanceDate} onChange={(e) => setAdvanceDate(e.target.value)} className={inputCls} />
             </label>
-            <label>
+            <label className="max-sm:col-span-2">
               <span className={labelCls}>Remarks / Notes</span>
               <input value={remarks} onChange={(e) => setRemarks(e.target.value)} className={inputCls} placeholder="Remarks" />
             </label>
@@ -742,15 +773,15 @@ export default function SalesPage() {
         </div>
 
         {success && (
-          <div className="mt-4 flex items-center gap-3 rounded-xl border-2 border-emerald-600 bg-emerald-900/40 px-5 py-4 text-lg font-semibold text-emerald-200">
-            <Check className="h-6 w-6" /> {success}
+          <div className="mt-4 flex items-center gap-3 rounded-xl border-2 border-emerald-600 bg-emerald-900/40 px-5 py-4 text-lg font-semibold text-emerald-200 max-sm:px-3 max-sm:py-3 max-sm:text-sm">
+            <Check className="h-6 w-6 max-sm:h-4 max-sm:w-4" /> {success}
           </div>
         )}
 
         {/* product grid */}
-        <div className="mt-5 overflow-x-auto rounded-2xl border-2 border-zinc-700 bg-zinc-900">
-          <table className="w-full min-w-[900px] text-lg">
-            <thead>
+        <div className="mt-5 overflow-x-auto rounded-2xl border-2 border-zinc-700 bg-zinc-900 max-sm:mt-3 max-sm:overflow-visible max-sm:border-0 max-sm:bg-transparent">
+          <table className="w-full text-lg sm:min-w-[900px] max-sm:block max-sm:text-sm">
+            <thead className="max-sm:hidden">
               <tr className="border-b-2 border-zinc-700 bg-zinc-800 text-left text-base font-semibold uppercase tracking-wide text-white">
                 <th className="px-4 py-4 w-16">#</th>
                 <th className="px-4 py-4 w-72">Product</th>
@@ -758,7 +789,7 @@ export default function SalesPage() {
                 <th className="px-4 py-4 w-72">Notes</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block max-sm:[&>tr:has(>td[colspan])]:mb-3 max-sm:[&>tr:has(>td[colspan])]:block max-sm:[&>tr>td[colspan]]:block max-sm:[&>tr>td:empty]:hidden">
               {rows.map((r, idx) => (
                 <Fragment key={r.id}>
                   <ProductRowEl
@@ -788,24 +819,24 @@ export default function SalesPage() {
           </table>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
           <AddRowButton onClick={addRow} />
           <DeleteRowButton onClick={deleteRow} />
           {activeRowId != null && (
-            <span className="text-base text-zinc-100">Row selected — DELETE ROW removes it (min 1 row kept).</span>
+            <span className="text-base text-zinc-100 max-sm:col-span-2 max-sm:text-xs">Row selected — DELETE ROW removes it (min 1 row kept).</span>
           )}
         </div>
 
         {/* footer + summary */}
-        <div className="mt-5 grid gap-5 lg:grid-cols-3">
-          <div className="rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-6">
-            <h3 className="mb-4 text-lg font-bold uppercase tracking-wide text-white">T-Shirt Print Charges</h3>
+        <div className="mt-5 grid gap-5 lg:grid-cols-3 max-sm:gap-3">
+          <div className="rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-6 max-sm:border max-sm:p-3">
+            <h3 className="mb-4 text-lg font-bold uppercase tracking-wide text-white max-sm:mb-3 max-sm:text-sm">T-Shirt Print Charges</h3>
             <div className="flex gap-4">
-              <label className="flex-1">
+              <label className="flex-1 max-sm:min-w-0">
                 <span className={labelCls}>Logo ₹/pc</span>
                 <input type="number" min="0" value={logoRate} onChange={(e) => setLogoRate(e.target.value)} className={inputCls} />
               </label>
-              <label className="flex-1">
+              <label className="flex-1 max-sm:min-w-0">
                 <span className={labelCls}>Back ₹/pc</span>
                 <input type="number" min="0" value={backRate} onChange={(e) => setBackRate(e.target.value)} className={inputCls} />
               </label>
@@ -814,11 +845,11 @@ export default function SalesPage() {
             <p className="font-tech mt-1 text-2xl font-bold text-orange-400">₹ {t.totalPrint.toFixed(2)}</p>
           </div>
 
-          <div className="rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-6">
-            <h3 className="mb-4 text-lg font-bold uppercase tracking-wide text-white">Payment Modes</h3>
+          <div className="rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-6 max-sm:border max-sm:p-3">
+            <h3 className="mb-4 text-lg font-bold uppercase tracking-wide text-white max-sm:mb-3 max-sm:text-sm">Payment Modes</h3>
             {payRows.map((p) => (
-              <div key={p.id} className="mb-3 flex items-center gap-3">
-                <select value={p.mode} onChange={(e) => patchPay(p.id, { mode: e.target.value })} className={`${inputCls} w-44`}>
+              <div key={p.id} className="mb-3 flex items-center gap-3 max-sm:gap-2">
+                <select value={p.mode} onChange={(e) => patchPay(p.id, { mode: e.target.value })} className={`${inputCls} w-44 max-sm:w-32 max-sm:shrink-0`}>
                   <option value="">Mode…</option>
                   {PAYMENT_MODES.map((m) => (
                     <option key={m} value={m}>{m}</option>
@@ -826,62 +857,62 @@ export default function SalesPage() {
                 </select>
                 <input type="number" min="0" value={p.amount} onChange={(e) => patchPay(p.id, { amount: e.target.value })}
                   placeholder="0.00" className={`${inputCls} text-right`} />
-                <button onClick={() => removePay(p.id)} className="rounded-lg px-3 py-2 text-xl text-zinc-200 hover:bg-red-500/20 hover:text-red-400">
+                <button onClick={() => removePay(p.id)} className="rounded-lg px-3 py-2 text-xl text-zinc-200 hover:bg-red-500/20 hover:text-red-400 max-sm:min-h-11 max-sm:shrink-0">
                   ✕
                 </button>
               </div>
             ))}
-            <button onClick={addPayRow} className="mt-2 inline-flex items-center gap-2 text-lg font-semibold text-cyan-400 hover:text-cyan-300">
+            <button onClick={addPayRow} className="mt-2 inline-flex items-center gap-2 text-lg font-semibold text-cyan-400 hover:text-cyan-300 max-sm:w-full max-sm:justify-center max-sm:rounded-lg max-sm:border max-sm:border-dashed max-sm:border-cyan-800 max-sm:py-2.5 max-sm:text-sm">
               <Plus className="h-5 w-5" /> Add Payment Mode
             </button>
             <div className="mt-4 flex justify-between border-t-2 border-zinc-700 pt-4 text-xl">
-              <span className="font-semibold text-white">Balance Due</span>
+              <span className="font-semibold text-white max-sm:text-base">Balance Due</span>
               <span className={`font-tech text-2xl font-bold ${balanceDisplay > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
                 ₹ {balanceDisplay.toFixed(2)}
               </span>
             </div>
           </div>
 
-          <div className="rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-6">
-            <div className="flex justify-between py-2 text-lg">
+          <div className="rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-6 max-sm:border max-sm:p-3">
+            <div className="flex justify-between py-2 text-lg max-sm:text-sm">
               <span className="text-zinc-100">Gross Amount</span>
               <span className="font-tech font-semibold">₹ {t.gross.toFixed(2)}</span>
             </div>
             {t.totalPrint > 0 && (
-              <div className="flex justify-between py-2 text-lg text-orange-400">
+              <div className="flex justify-between py-2 text-lg text-orange-400 max-sm:text-sm">
                 <span>Print Charges</span>
                 <span className="font-tech font-semibold">+ ₹ {t.totalPrint.toFixed(2)}</span>
               </div>
             )}
-            <div className="flex items-center justify-between gap-3 py-2 text-lg">
+            <div className="flex items-center justify-between gap-3 py-2 text-lg max-sm:gap-2 max-sm:text-sm">
               <span className="text-zinc-100">Discount %</span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 max-sm:min-w-0 max-sm:gap-2">
                 <input type="number" min="0" max="100" value={discPct} onChange={(e) => setDiscPct(e.target.value)}
-                  className={`${inputCls} w-28 text-right`} placeholder="0" />
-                <span className="font-tech font-semibold text-red-400">- ₹ {((t.gross * (Number(discPct) || 0)) / 100).toFixed(2)}</span>
+                  className={`${inputCls} w-28 text-right max-sm:w-20`} placeholder="0" />
+                <span className="font-tech font-semibold text-red-400 max-sm:min-w-20 max-sm:text-right">- ₹ {((t.gross * (Number(discPct) || 0)) / 100).toFixed(2)}</span>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-3 py-2 text-lg">
+            <div className="flex items-center justify-between gap-3 py-2 text-lg max-sm:gap-2 max-sm:text-sm">
               <span className="text-zinc-100">Discount ₹</span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 max-sm:min-w-0 max-sm:gap-2">
                 <input type="number" min="0" value={discFlat} onChange={(e) => setDiscFlat(e.target.value)}
-                  className={`${inputCls} w-32 text-right`} placeholder="0" />
-                <span className="font-tech font-semibold text-red-400">- ₹ {(Number(discFlat) || 0).toFixed(2)}</span>
+                  className={`${inputCls} w-32 text-right max-sm:w-20`} placeholder="0" />
+                <span className="font-tech font-semibold text-red-400 max-sm:min-w-20 max-sm:text-right">- ₹ {(Number(discFlat) || 0).toFixed(2)}</span>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-3 py-2 text-lg">
+            <div className="flex items-center justify-between gap-3 py-2 text-lg max-sm:gap-2 max-sm:text-sm">
               <span className="text-zinc-100">Charges (GST %)</span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 max-sm:min-w-0 max-sm:gap-2">
                 <input type="number" min="0" value={gstPct} onChange={(e) => setGstPct(e.target.value)}
-                  className={`${inputCls} w-28 text-right`} placeholder="0" />
-                <span className="font-tech font-semibold text-white">₹ {Math.max(0, ((t.gross + t.totalPrint - (t.gross * (Number(discPct) || 0)) / 100 - (Number(discFlat) || 0)) * (Number(gstPct) || 0)) / 100).toFixed(2)}</span>
+                  className={`${inputCls} w-28 text-right max-sm:w-20`} placeholder="0" />
+                <span className="font-tech font-semibold text-white max-sm:min-w-20 max-sm:text-right">₹ {Math.max(0, ((t.gross + t.totalPrint - (t.gross * (Number(discPct) || 0)) / 100 - (Number(discFlat) || 0)) * (Number(gstPct) || 0)) / 100).toFixed(2)}</span>
               </div>
             </div>
-            <div className="mt-3 flex items-center justify-between rounded-xl bg-cyan-500/15 px-4 py-4">
-              <span className="text-xl font-bold text-cyan-200">NET AMOUNT</span>
-              <span className="font-tech text-3xl font-bold text-cyan-300">₹ {t.net.toFixed(2)}</span>
+            <div className="mt-3 flex items-center justify-between rounded-xl bg-cyan-500/15 px-4 py-4 max-sm:flex-wrap max-sm:gap-1 max-sm:py-3">
+              <span className="text-xl font-bold text-cyan-200 max-sm:text-base">NET AMOUNT</span>
+              <span className="font-tech text-3xl font-bold text-cyan-300 max-sm:text-2xl">₹ {t.net.toFixed(2)}</span>
             </div>
-            <div className="mt-3 flex justify-between text-lg text-zinc-100">
+            <div className="mt-3 flex justify-between text-lg text-zinc-100 max-sm:text-sm">
               <span>Total Qty: <b className="text-white">{t.totalQty}</b></span>
               <span>Total Items: <b className="text-white">{t.items}</b></span>
             </div>
@@ -889,31 +920,31 @@ export default function SalesPage() {
         </div>
 
         {/* action buttons */}
-        <div className="mt-6 flex flex-wrap gap-4">
+        <div className="mt-6 flex flex-wrap gap-4 max-sm:mt-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
           <button onClick={confirmOrder} disabled={saving}
-            className="inline-flex items-center gap-3 rounded-xl bg-emerald-600 px-8 py-4 text-lg font-bold text-white hover:bg-emerald-500 disabled:opacity-50">
-            <Check className="h-6 w-6" /> {saving ? 'SAVING…' : 'CONFIRM ORDER'}
+            className="inline-flex items-center gap-3 rounded-xl bg-emerald-600 px-8 py-4 text-lg font-bold text-white hover:bg-emerald-500 disabled:opacity-50 max-sm:col-span-2 max-sm:justify-center max-sm:gap-2 max-sm:px-2 max-sm:py-3.5 max-sm:text-sm">
+            <Check className="h-6 w-6 max-sm:h-4 max-sm:w-4" /> {saving ? 'SAVING…' : 'CONFIRM ORDER'}
           </button>
           <button onClick={printBill}
-            className="inline-flex items-center gap-3 rounded-xl border-2 border-zinc-600 bg-zinc-800 px-8 py-4 text-lg font-bold text-white hover:bg-zinc-700">
-            <Printer className="h-6 w-6" /> PRINT
+            className="inline-flex items-center gap-3 rounded-xl border-2 border-zinc-600 bg-zinc-800 px-8 py-4 text-lg font-bold text-white hover:bg-zinc-700 max-sm:justify-center max-sm:gap-2 max-sm:px-2 max-sm:py-3.5 max-sm:text-sm">
+            <Printer className="h-6 w-6 max-sm:h-4 max-sm:w-4" /> PRINT
           </button>
           <button onClick={printMasterFromSales}
-            className="inline-flex items-center gap-3 rounded-xl border-2 border-zinc-600 bg-zinc-800 px-8 py-4 text-lg font-bold text-white hover:bg-zinc-700">
-            <FileText className="h-6 w-6" /> MASTER COPY
+            className="inline-flex items-center gap-3 rounded-xl border-2 border-zinc-600 bg-zinc-800 px-8 py-4 text-lg font-bold text-white hover:bg-zinc-700 max-sm:justify-center max-sm:gap-2 max-sm:px-2 max-sm:py-3.5 max-sm:text-sm">
+            <FileText className="h-6 w-6 max-sm:h-4 max-sm:w-4" /> MASTER COPY
           </button>
           <button onClick={clearAll}
-            className="inline-flex items-center gap-3 rounded-xl border-2 border-zinc-600 bg-zinc-800 px-8 py-4 text-lg font-bold text-white hover:bg-zinc-700">
-            <RotateCcw className="h-6 w-6" /> CLEAR
+            className="inline-flex items-center gap-3 rounded-xl border-2 border-zinc-600 bg-zinc-800 px-8 py-4 text-lg font-bold text-white hover:bg-zinc-700 max-sm:justify-center max-sm:gap-2 max-sm:px-2 max-sm:py-3.5 max-sm:text-sm max-sm:col-span-2">
+            <RotateCcw className="h-6 w-6 max-sm:h-4 max-sm:w-4" /> CLEAR
           </button>
         </div>
-        <p className="mt-3 text-base text-zinc-300">DELETE ROW removes the selected row · + ADD ROW appends one · CLEAR erases all entered data</p>
+        <p className="mt-3 text-base text-zinc-300 max-sm:text-center max-sm:text-xs max-sm:text-zinc-500">DELETE ROW removes the selected row · + ADD ROW appends one · CLEAR erases all entered data</p>
 
         {/* whatsapp float */}
         <button
           onClick={whatsappSend}
           title="Send Bill PDF via WhatsApp"
-          className="fixed bottom-6 right-6 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-green-500 text-black shadow-xl transition-transform hover:scale-110"
+          className="fixed bottom-6 right-6 z-50 flex h-16 w-16 items-center justify-center rounded-full bg-green-500 text-black shadow-xl transition-transform hover:scale-110 max-sm:bottom-4 max-sm:right-4 max-sm:h-14 max-sm:w-14"
         >
           <MessageCircle className="h-8 w-8" />
         </button>
@@ -951,10 +982,10 @@ function ProductRowEl({
   return (
     <tr
       onClick={onSelect}
-      className={`cursor-pointer border-b border-zinc-700 transition-colors ${active ? 'bg-cyan-500/10 outline outline-2 outline-cyan-500/60' : 'hover:bg-zinc-800/60'}`}
+      className={`cursor-pointer border-b border-zinc-700 transition-colors ${active ? 'bg-cyan-500/10 outline outline-2 outline-cyan-500/60' : 'hover:bg-zinc-800/60'} max-sm:mb-2 max-sm:grid max-sm:grid-cols-[2.25rem_minmax(0,1fr)] max-sm:rounded-xl max-sm:border max-sm:bg-zinc-900 max-sm:py-1`}
     >
-      <td className="px-4 py-3 font-tech text-lg font-semibold text-zinc-100">{idx + 1}</td>
-      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+      <td className="px-4 py-3 font-tech text-lg font-semibold text-zinc-100 max-sm:px-2 max-sm:text-center max-sm:text-sm">{idx + 1}</td>
+      <td className="px-4 py-3 max-sm:min-w-0 max-sm:py-1 max-sm:pl-0 max-sm:pr-2" onClick={(e) => e.stopPropagation()}>
         <select value={row.product} onChange={(e) => onProductChange(row.id, e.target.value)} className={inputCls}>
           <option value="">Product…</option>
           {PRODUCTS.map((p) => (
@@ -964,13 +995,13 @@ function ProductRowEl({
         {row.product && (
           <button
             onClick={(e) => { e.stopPropagation(); onSelect(); patchRow(row.id, { panelOpen: !row.panelOpen }); }}
-            className="mt-2 text-base font-semibold text-cyan-400 hover:text-cyan-300"
+            className="mt-2 text-base font-semibold text-cyan-400 hover:text-cyan-300 max-sm:w-full max-sm:rounded-lg max-sm:bg-zinc-800 max-sm:py-2 max-sm:text-sm"
           >
             {row.panelOpen ? '▾ hide sizes' : '▸ sizes'}
           </button>
         )}
       </td>
-      <td className="px-4 py-3 text-lg text-zinc-100">
+      <td className={`px-4 py-3 text-lg text-zinc-100 max-sm:col-span-2 max-sm:break-words max-sm:px-3 max-sm:py-1 max-sm:text-sm ${row.sizeRows.length === 0 ? 'max-sm:hidden' : ''}`}>
         {row.sizeRows.length === 0 ? (
           <span className="text-zinc-300">—</span>
         ) : (
@@ -981,7 +1012,7 @@ function ProductRowEl({
         {rowAmt > 0 && <span className="ml-3 font-semibold text-cyan-300">₹ {rowAmt.toFixed(2)}</span>}
         {rowQty > 0 && <span className="ml-3 text-zinc-200">qty {rowQty}</span>}
       </td>
-      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+      <td className="px-4 py-3 max-sm:col-span-2 max-sm:px-2 max-sm:py-1" onClick={(e) => e.stopPropagation()}>
         <input value={row.notes} onChange={(e) => patchRow(row.id, { notes: e.target.value })}
           className={inputCls} placeholder="Notes" />
       </td>
@@ -993,11 +1024,22 @@ function ProductRowEl({
 
 
 
-// 'use client';
 
+
+
+
+
+
+
+
+
+
+// 'use client';
+// import { openPrintWindow } from '@/lib/print-window';
 // import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 // import { useSearchParams } from 'next/navigation';
-// import { Check, Printer, FileText, RotateCcw, Plus, Trash2, MessageCircle } from 'lucide-react';
+// import Link from 'next/link';
+// import { ArrowLeft, Check, Printer, FileText, RotateCcw, Plus, Trash2, MessageCircle } from 'lucide-react';
 // import { Clock } from '@/components/clock';
 // import { useDialog } from '@/components/dialog-provider';
 // import {
@@ -1028,7 +1070,8 @@ function ProductRowEl({
 // function nextId() {
 //   return idCounter++;
 // }
-
+// const isTshirt = (p: string) =>
+//   `${p} ${productLabel(p)}`.toLowerCase().replace(/[^a-z]/g, '').includes('tshirt');
 // function emptySizeRow(): SizeRow {
 //   return { id: nextId(), size: '', pattern: '', fabric: '', color: '', qty: '', dis: '0', mrp: '', netRate: 0, amount: 0 };
 // }
@@ -1095,7 +1138,7 @@ function ProductRowEl({
 //           gross += rowAmt;
 //           items += 1;
 //           totalQty += rowQty;
-//           if (r.product === 'tshirt') tshirtQty += rowQty;
+//           if (isTshirt(r.product)) tshirtQty += rowQty;
 //         }
 //       });
 //       const totalPrint = ((Number(logoRate) || 0) + (Number(backRate) || 0)) * tshirtQty;
@@ -1226,6 +1269,7 @@ function ProductRowEl({
 
 //   // product selection
 //   const onProductChange = (rowId: number, value: string) => {
+//     setActiveRowId(rowId);
 //     setRows((cur) =>
 //       cur.map((r) => {
 //         if (r.id !== rowId) return r;
@@ -1370,7 +1414,7 @@ function ProductRowEl({
 //     const disc = (t.gross * dp) / 100;
 //     const charges = Math.max(0, ((t.gross + t.totalPrint - disc - df) * gp) / 100);
 //     const pays = payRows.filter((p) => p.mode && Number(p.amount) > 0);
-//     const win = window.open('', 'PRINT_BILL', 'width=900,height=700');
+//     const win = openPrintWindow();
 //     if (!win) return;
 //     const money = (n: number) => `₹ ${n.toFixed(2)}`;
 //     let serial = 0;
@@ -1401,7 +1445,7 @@ function ProductRowEl({
 //       })
 //       .join('');
 //     win.document.write(`<!DOCTYPE html><html><head><title>${invoiceNo}</title>
-//       <style>
+//       <style>@page{margin:0}
 //         body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:24px;font-size:12px}
 //         .hdr{text-align:center}
 //         .hdr h1{margin:0;font-size:22px}
@@ -1458,50 +1502,75 @@ function ProductRowEl({
 //   };
 
 //   // ---------- master copy print (production sheet) ----------
-//   const printMasterFromSales = () => {
+//     const printMasterFromSales = () => {
 //     const items = collectAllItems();
 //     if (!customer.trim() || !items.length) {
 //       dialog.alert('Cannot Print', 'Customer name and at least one item are required.', 'warn');
 //       return;
 //     }
-//     const win = window.open('', 'PRINT_MASTER', 'width=900,height=700');
+//     const win = openPrintWindow();
 //     if (!win) return;
 //     let serial = 0;
-//     const body = rows
+//     const itemRowsHtml = rows
 //       .filter((r) => r.product && r.sizeRows.some((sr) => Number(sr.qty) > 0))
-//       .map((r) =>
-//         r.sizeRows
+//       .map((r) => {
+//         return r.sizeRows
 //           .filter((sr) => Number(sr.qty) > 0)
 //           .map((sr, si) => {
 //             if (si === 0) serial += 1;
-//             const note = r.product === 'tshirt' && si === 0 && ((Number(logoRate) || 0) > 0 || (Number(backRate) || 0) > 0)
-//               ? `<span style="font-size:9px">(Logo ₹${Number(logoRate) || 0} + Back ₹${Number(backRate) || 0}/pc)</span>`
-//               : '';
-//             return `<tr><td>${si === 0 ? serial : ''}</td><td class="bold">${si === 0 ? productLabel(r.product) : ''} ${note}</td><td>${sr.pattern}</td><td class="text-center">${sr.size}</td><td>${sr.fabric}</td><td>${sr.color}</td><td class="text-right">${Number(sr.mrp) || 0}</td><td class="text-right bold">${Number(sr.qty)}</td></tr>`;
+//             const printNote =
+//               isTshirt(r.product) && si === 0 && ((Number(logoRate) || 0) > 0 || (Number(backRate) || 0) > 0)
+//                 ? `<br/><span style="font-size:9px">(${[(Number(logoRate) || 0) > 0 ? 'Logo' : '', (Number(backRate) || 0) > 0 ? 'Back' : ''].filter(Boolean).join(' + ')} print)</span>`
+//                 : '';
+//             return `<tr>
+//               <td>${si === 0 ? serial : ''}</td>
+//               <td class="bold">${si === 0 ? productLabel(r.product) : ''}${printNote}</td>
+//               <td>${sr.pattern || ''}</td><td>${sr.fabric || ''}</td><td>${sr.color || ''}</td>
+//               <td class="text-center">${sr.size}</td>
+//               <td class="text-right bold">${Number(sr.qty)}</td>
+//               <td>${si === 0 ? r.notes : ''}</td>
+//             </tr>`;
 //           })
-//           .join('')
-//       )
+//           .join('');
+//       })
 //       .join('');
 //     const totalQty = items.reduce((s, it) => s + it.quantity, 0);
-//     win.document.write(`<!DOCTYPE html><html><head><title>MASTER COPY</title><style>
-//       body{font-family:Arial;color:#000;margin:24px;font-size:12px}
-//       .hdr{text-align:center}.hdr h1{margin:0;font-size:20px}
-//       .title{border:3px double #000;text-align:center;font-size:16px;font-weight:bold;padding:6px;margin:10px 0}
-//       table{width:100%;border-collapse:collapse}
-//       th{background:#000;color:#fff;padding:4px 6px;font-size:10px;text-align:left}
-//       td{border:1px solid #000;padding:4px 6px;font-size:11px}
-//       .text-right{text-align:right}.text-center{text-align:center}.bold{font-weight:bold}
-//       .info{display:flex;border:1px solid #000;margin:10px 0}.info div{flex:1;padding:5px 8px;border-right:1px solid #000;font-size:11px}
-//       .sign{margin-top:28px;display:flex;justify-content:space-between;font-size:11px}
-//     </style></head><body>
-//     <div class="hdr"><h1>${SHOP_NAME}</h1><p>${SALES_BILL_HEADER}</p></div>
-//     <div class="title">MASTER COPY</div>
-//     <div class="info"><div><b>Customer:</b> ${customer.toUpperCase()}</div><div><b>Order Date:</b> ${toDMY(orderDate)}</div><div><b>Delivery:</b> ${deliveryDate ? toDMY(deliveryDate) : '—'}</div></div>
-//     <table><thead><tr><th>#</th><th>Product</th><th>Pattern</th><th>Size</th><th>Fabric</th><th>Color</th><th class="text-right">MRP</th><th class="text-right">Qty</th></tr></thead><tbody>${body}</tbody>
-//     <tfoot><tr><td colspan="7" class="bold">TOTAL QTY</td><td class="text-right bold">${totalQty}</td></tr></tfoot></table>
-//     ${remarks ? `<div class="info"><div>Remarks: ${remarks}</div></div>` : ''}
-//     <div class="sign"><span></span><span>Authorised Signatory</span></div>
-//     <script>window.onload=function(){window.focus();window.print();}</script></body></html>`);
+//     win.document.write(`<!DOCTYPE html><html><head><title>MASTER COPY ${invoiceNo}</title>
+//       <style>@page{margin:0}
+//         body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:24px;font-size:12px}
+//         .hdr{text-align:center}
+//         .hdr h1{margin:0;font-size:22px}
+//         .hdr p{margin:2px 0}
+//         hr{border:none;border-top:2px solid #000;margin:8px 0}
+//         .title{border:3px double #000;text-align:center;font-size:16px;font-weight:bold;padding:6px;margin:10px 0}
+//         .info{display:flex;border:1px solid #000;margin:10px 0}
+//         .info div{flex:1;padding:6px 8px;border-right:1px solid #000}
+//         .info div:last-child{border-right:none}
+//         .lbl{font-size:9px;color:#444;text-transform:uppercase}
+//         .val{font-weight:bold;font-size:13px}
+//         table{width:100%;border-collapse:collapse}
+//         th{background:#000;color:#fff;font-size:10px;padding:4px 5px;text-align:left}
+//         td{border:1px solid #000;padding:3px 5px;font-size:11px}
+//         .text-right{text-align:right}.text-center{text-align:center}.bold{font-weight:bold}
+//         .print-line{display:flex;justify-content:space-between;padding:3px 6px;border:1px solid #000;border-top:none;font-size:11px}
+//         .sign{display:flex;justify-content:space-between;margin-top:30px;font-size:11px}
+//         @media print{body{margin:10mm}}
+//       </style></head><body>
+//       <div class="hdr"><h1>${SHOP_NAME}</h1><p>${SALES_BILL_HEADER}</p></div><hr/>
+//       <div class="title">MASTER COPY</div>
+//       <div class="info">
+//         <div><div class="lbl">Customer Name</div><div class="val">${customer.toUpperCase()}</div></div>
+//         <div><div class="lbl">Order Date</div><div class="val">${toDMY(orderDate)}</div></div>
+//         <div><div class="lbl">Delivery Date</div><div class="val">${deliveryDate ? toDMY(deliveryDate) : '—'}</div></div>
+//         ${advanceDate ? `<div><div class="lbl">Advance Date</div><div class="val">${toDMY(advanceDate)}</div></div>` : ''}
+//       </div>
+//       <table><thead><tr><th>#</th><th>Product</th><th>Pattern</th><th>Fabric</th><th>Color</th><th>Size</th><th class="text-right">Qty</th><th>Notes</th></tr></thead>
+//       <tbody>${itemRowsHtml}</tbody>
+//       <tfoot><tr><td colspan="6" class="bold">TOTAL QTY</td><td class="text-right bold">${totalQty}</td><td></td></tr></tfoot></table>
+//       ${remarks ? `<div class="print-line"><span>Remarks: ${remarks}</span></div>` : ''}
+//       <div class="sign"><span></span><span>Authorised Signatory</span></div>
+//       <script>window.onload=function(){window.focus();window.print();}</script>
+//       </body></html>`);
 //     win.document.close();
 //   };
 
@@ -1542,8 +1611,6 @@ function ProductRowEl({
 //     const gp = Math.max(0, Number(gstPct) || 0);
 //     const disc = (t.gross * dp) / 100;
 //     const charges = Math.max(0, ((t.gross + t.totalPrint - disc - df) * gp) / 100);
-//     const phone = await askPhone();
-//     if (!phone) return;
 //     try {
 //       const res = await fetch('/api/generate-pdf', {
 //         method: 'POST',
@@ -1575,18 +1642,34 @@ function ProductRowEl({
 //           remarks,
 //         }),
 //       });
-//       if (!res.ok) throw new Error('PDF failed');
+//       if (!res.ok) {
+//         const info = await res.json().catch(() => null);
+//         throw new Error(info?.error || `Server error ${res.status}`);
+//       }
 //       const blob = await res.blob();
-//       const url = URL.createObjectURL(blob);
-//       const a = document.createElement('a');
-//       a.href = url;
-//       a.download = `Bill_${invoiceNo}_${customer}.pdf`;
-//       a.click();
-//       URL.revokeObjectURL(url);
-//       setTimeout(() => window.open(`https://wa.me/${phone}`, '_blank'), 500);
-//       await dialog.alert('PDF Downloaded', 'PDF downloaded! Attach it manually on WhatsApp.', 'ok');
-//     } catch {
-//       await dialog.alert('PDF Failed', 'Could not generate the PDF. Please try again.', 'warn');
+//       const name = `Bill_${invoiceNo}_${customer}`.replace(/[\\/:*?"<>|]+/g, '-') + '.pdf';
+//       const file = new File([blob], name, { type: 'application/pdf' });
+//       const canShare = !!navigator.canShare && navigator.canShare({ files: [file] });
+//       const go = await dialog.confirm(
+//         'PDF Ready',
+//         canShare ? 'Click Share, choose WhatsApp, then pick the contact.' : 'The PDF will download. Attach it in WhatsApp.',
+//         canShare ? 'Share' : 'Download'
+//       );
+//       if (!go) return;
+//       if (canShare) {
+//         await navigator.share({ files: [file] });
+//       } else {
+//         const url = URL.createObjectURL(blob);
+//         const a = document.createElement('a');
+//         a.href = url;
+//         a.download = name;
+//         a.click();
+//         setTimeout(() => URL.revokeObjectURL(url), 1000);
+//         window.open('https://wa.me/?text=' + encodeURIComponent(`Bill ${invoiceNo}`), '_blank');
+//       }
+//     } catch (e) {
+//       if (e instanceof Error && e.name === 'AbortError') return; // share window closed
+//       await dialog.alert('PDF Failed', e instanceof Error ? e.message : 'Could not generate the PDF.', 'warn');
 //     }
 //   };
 
@@ -1640,6 +1723,10 @@ function ProductRowEl({
 //       {/* top bar */}
 //       <div className="sticky top-0 z-40 flex items-center justify-between border-b-2 border-zinc-700 bg-zinc-900 px-6 py-3 text-lg">
 //         <div className="flex items-center gap-4">
+//  <Link href="/home" className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-600 bg-zinc-800 px-4 py-2 font-semibold text-cyan-300 hover:bg-zinc-700">
+//             <ArrowLeft className="h-5 w-5" /> Back
+//           </Link>
+
 //           <span className="font-tech rounded-lg bg-cyan-500/20 px-4 py-2 font-semibold text-cyan-200">Entry No. {entryNo}</span>
 //           <span className="font-tech rounded-lg bg-zinc-800 px-4 py-2 text-white">Invoice: <b className="text-cyan-300">{invoiceNo}</b></span>
 //         </div>
@@ -1709,27 +1796,30 @@ function ProductRowEl({
 //             </thead>
 //             <tbody>
 //               {rows.map((r, idx) => (
-//                 <ProductRowEl
-//                   key={r.id}
-//                   row={r}
-//                   idx={idx}
-//                   active={activeRowId === r.id}
-//                   onSelect={() => setActiveRowId(r.id)}
-//                   onProductChange={onProductChange}
-//                   patchRow={patchRow}
-//                   onSizeKey={onSizeKey}
-//                 />
+//                 <Fragment key={r.id}>
+//                   <ProductRowEl
+//                     row={r}
+//                     idx={idx}
+//                     active={activeRowId === r.id}
+//                     onSelect={() => setActiveRowId(r.id)}
+//                     onProductChange={onProductChange}
+//                     patchRow={patchRow}
+//                     onSizeKey={onSizeKey}
+//                   />
+//                   {r.product && r.panelOpen && (
+//                     <SizePanel
+//                       row={r}
+//                       onUpdate={patchRow}
+//                       onSizeChange={patchSize}
+//                       onAddSize={addSize}
+//                       onRemoveSize={removeSize}
+//                       onShoeKind={onShoeKind}
+//                       activeRowId={activeRowId}
+//                       onSelectRow={setActiveRowId}
+//                     />
+//                   )}
+//                 </Fragment>
 //               ))}
-//               <SizePanel
-//                 row={rows.find((r) => r.id === activeRowId && r.product && r.panelOpen) ?? { id: -1, product: '', notes: '', sizeRows: [], nextSizeIdx: 0, shoeKind: 'kids', panelOpen: false }}
-//                 onUpdate={patchRow}
-//                 onSizeChange={patchSize}
-//                 onAddSize={addSize}
-//                 onRemoveSize={removeSize}
-//                 onShoeKind={onShoeKind}
-//                 activeRowId={activeRowId}
-//                 onSelectRow={setActiveRowId}
-//               />
 //             </tbody>
 //           </table>
 //         </div>
@@ -1870,7 +1960,7 @@ function ProductRowEl({
 
 // function tshirtQtyView(rows: ProductRow[]): number {
 //   return rows
-//     .filter((r) => r.product === 'tshirt')
+//     .filter((r) => isTshirt(r.product))
 //     .reduce((s, r) => s + r.sizeRows.reduce((q, sr) => q + (Number(sr.qty) || 0), 0), 0);
 // }
 
@@ -1909,7 +1999,7 @@ function ProductRowEl({
 //         </select>
 //         {row.product && (
 //           <button
-//             onClick={(e) => { e.stopPropagation(); patchRow(row.id, { panelOpen: !row.panelOpen }); }}
+//             onClick={(e) => { e.stopPropagation(); onSelect(); patchRow(row.id, { panelOpen: !row.panelOpen }); }}
 //             className="mt-2 text-base font-semibold text-cyan-400 hover:text-cyan-300"
 //           >
 //             {row.panelOpen ? '▾ hide sizes' : '▸ sizes'}

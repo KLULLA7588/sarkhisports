@@ -109,8 +109,8 @@ export function SizePanelInner(props: Props) {
               </thead>
               <tbody className="max-sm:block">
                 {row.sizeRows.map((sr, idx) => (
-                  <tr key={sr.id} className="border-t border-zinc-800 max-sm:grid max-sm:grid-cols-2 max-sm:gap-y-2 max-sm:py-2">
-                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['Size']`}>
+                  <tr key={sr.id} className="border-t border-zinc-800 max-sm:mb-3 max-sm:grid max-sm:grid-cols-6 max-sm:gap-x-1 max-sm:gap-y-3 max-sm:rounded-xl max-sm:border max-sm:border-zinc-700/70 max-sm:bg-zinc-950/50 max-sm:p-2 max-sm:shadow-lg">
+                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['Size'] ${isBelt || isBag ? 'max-sm:col-span-6' : 'max-sm:col-span-3'}`}>
                       <input
                         value={sr.size}
                         data-autofocus={idx === row.sizeRows.length - 1 ? '1' : undefined}
@@ -123,7 +123,7 @@ export function SizePanelInner(props: Props) {
                       />
                     </td>
                     {!isBelt && !isBag && (
-                      <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['Pattern']`}>
+                      <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['Pattern'] max-sm:col-span-3`}>
                         <select
                           value={patterns.includes(sr.pattern) ? sr.pattern : ''}
                           onChange={(e) => onSizeChange(row.id, sr.id, { pattern: e.target.value })}
@@ -139,7 +139,7 @@ export function SizePanelInner(props: Props) {
                         </select>
                       </td>
                     )}
-                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['Fabric']`}>
+                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['Fabric'] max-sm:col-span-3`}>
                       <input
                         value={sr.fabric}
                         list={`fab-list-${row.id}`}
@@ -148,7 +148,7 @@ export function SizePanelInner(props: Props) {
                         className={`${inputCls} w-28`}
                       />
                     </td>
-                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['Color']`}>
+                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['Color'] max-sm:col-span-3`}>
                       <select
                         value={sr.color}
                         onChange={(e) => onSizeChange(row.id, sr.id, { color: e.target.value })}
@@ -159,7 +159,7 @@ export function SizePanelInner(props: Props) {
                         ))}
                       </select>
                     </td>
-                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['Qty']`}>
+                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['Qty'] max-sm:col-span-2`}>
                       <input
                         type="number"
                         min="0"
@@ -171,7 +171,7 @@ export function SizePanelInner(props: Props) {
                         data-size-id={sr.id}
                       />
                     </td>
-                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['Dis%']`}>
+                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['Dis%'] max-sm:col-span-2`}>
                       <input
                         type="number"
                         min="0"
@@ -189,7 +189,7 @@ export function SizePanelInner(props: Props) {
                         data-size-id={sr.id}
                       />
                     </td>
-                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['MRP_₹']`}>
+                    <td className={`${cellCls} max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['MRP_₹'] max-sm:col-span-2`}>
                       <input
                         type="number"
                         min="0"
@@ -201,12 +201,12 @@ export function SizePanelInner(props: Props) {
                         data-size-id={sr.id}
                       />
                     </td>
-                    <td className={`${cellCls} w-20 text-right font-tech text-zinc-300 max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['Net_Rate'] max-sm:w-auto max-sm:text-left`}>{sr.netRate.toFixed(2)}</td>
-                    <td className={`${cellCls} w-24 text-right font-tech text-cyan-300 max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:text-zinc-500 max-sm:before:content-['Amount'] max-sm:w-auto max-sm:text-left`}>{sr.amount.toFixed(2)}</td>
-                    <td className={`${cellCls} max-sm:col-span-2 max-sm:text-right`}>
+                    <td className={`${cellCls} w-20 text-right font-tech text-zinc-300 max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['Net_Rate'] max-sm:col-span-3 max-sm:w-auto max-sm:rounded-lg max-sm:bg-zinc-800/60 max-sm:px-3 max-sm:py-2 max-sm:text-left max-sm:text-base max-sm:font-bold`}>{sr.netRate.toFixed(2)}</td>
+                    <td className={`${cellCls} w-24 text-right font-tech text-cyan-300 max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-[10px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-zinc-400 max-sm:before:content-['Amount'] max-sm:col-span-3 max-sm:w-auto max-sm:rounded-lg max-sm:bg-zinc-800/60 max-sm:px-3 max-sm:py-2 max-sm:text-left max-sm:text-base max-sm:font-bold`}>{sr.amount.toFixed(2)}</td>
+                    <td className={`${cellCls} max-sm:col-span-6 max-sm:border-t max-sm:border-zinc-800 max-sm:pt-2`}>
                       <button
                         onClick={() => onRemoveSize(row.id, sr.id)}
-                        className="rounded p-1 text-zinc-500 hover:bg-red-500/20 hover:text-red-400 max-sm:p-2.5"
+                        className="rounded p-1 text-zinc-500 hover:bg-red-500/20 hover:text-red-400 max-sm:flex max-sm:w-full max-sm:items-center max-sm:justify-center max-sm:gap-1.5 max-sm:py-2 max-sm:text-red-400 max-sm:after:content-['Remove']"
                         title="Remove size row"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -225,11 +225,11 @@ export function SizePanelInner(props: Props) {
           <div className="mt-2 flex items-center justify-between max-sm:flex-col max-sm:items-stretch max-sm:gap-2">
             <button
               onClick={() => onAddSize(row.id, true)}
-              className="inline-flex items-center gap-1 rounded bg-cyan-500/20 px-2.5 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/30 max-sm:justify-center max-sm:py-2.5"
+              className="inline-flex items-center gap-1 rounded bg-cyan-500/20 px-2.5 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/30 max-sm:justify-center max-sm:rounded-lg max-sm:py-3 max-sm:text-sm"
             >
               <Plus className="h-3.5 w-3.5" /> Size
             </button>
-            <span className="text-[11px] text-zinc-500">
+            <span className="text-[11px] text-zinc-500 max-sm:text-center">
               {productLabel(row.product)} — {row.sizeRows.length} size line(s). Tab/Enter moves Size → Qty → Dis% → MRP → next size.
             </span>
           </div>

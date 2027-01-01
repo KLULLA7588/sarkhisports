@@ -11,7 +11,7 @@ import { saveReceiptRecord, printReceipt } from '@/lib/receipt';
 import type { ReceiptPayment, ReceiptRecord } from '@/lib/receipt';
 
 const inputCls =
-  'w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm text-zinc-100 outline-none focus:border-cyan-500';
+  'w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm text-zinc-100 outline-none focus:border-cyan-500 max-sm:min-h-11 max-sm:min-w-0 max-sm:rounded-lg max-sm:px-3 max-sm:text-base';
 
 export default function ReceiptPage() {
   const dialog = useDialog();
@@ -138,9 +138,9 @@ export default function ReceiptPage() {
   return (
     <div className="min-h-screen bg-zinc-950 font-barlow text-zinc-100">
       <TopNav />
-      <main className="mx-auto max-w-3xl px-4 py-6" style={{ zoom: 1.2 }}>
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-cyan-300">Payment Receipt</h1>
+      <main className="mx-auto max-w-3xl px-4 py-6 max-sm:px-3 max-sm:py-4 md:[zoom:1.2]">
+        <div className="mb-4 flex items-center justify-between max-sm:border-b max-sm:border-zinc-800 max-sm:pb-3">
+          <h1 className="text-lg font-semibold text-cyan-300 max-sm:text-xl max-sm:tracking-tight">Payment Receipt</h1>
           <span className="font-tech text-xs text-zinc-500"><Clock /></span>
         </div>
         {summary && (
@@ -148,33 +148,33 @@ export default function ReceiptPage() {
             Saved: {summary}
           </div>
         )}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5 max-sm:rounded-2xl max-sm:p-4 max-sm:shadow-lg">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label>
-              <span className="mb-1 block text-[10px] uppercase text-zinc-500">Bill No.</span>
+            <label className="max-sm:min-w-0">
+              <span className="mb-1 block text-[10px] uppercase text-zinc-500 max-sm:text-[11px] max-sm:font-semibold max-sm:tracking-wide max-sm:text-zinc-400">Bill No.</span>
               <input value={billNo} readOnly className={`${inputCls} font-tech text-cyan-300`} placeholder="—" />
             </label>
-            <label>
-              <span className="mb-1 block text-[10px] uppercase text-zinc-500">Date</span>
+            <label className="max-sm:min-w-0">
+              <span className="mb-1 block text-[10px] uppercase text-zinc-500 max-sm:text-[11px] max-sm:font-semibold max-sm:tracking-wide max-sm:text-zinc-400">Date</span>
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
             </label>
-            <label>
-              <span className="mb-1 block text-[10px] uppercase text-zinc-500">Customer Name</span>
+            <label className="max-sm:min-w-0">
+              <span className="mb-1 block text-[10px] uppercase text-zinc-500 max-sm:text-[11px] max-sm:font-semibold max-sm:tracking-wide max-sm:text-zinc-400">Customer Name</span>
               <input value={customer} onChange={(e) => setCustomer(e.target.value)} className={inputCls} />
             </label>
-            <label>
-              <span className="mb-1 block text-[10px] uppercase text-zinc-500">Total Amount ₹ (net_amount)</span>
+            <label className="max-sm:min-w-0">
+              <span className="mb-1 block text-[10px] uppercase text-zinc-500 max-sm:text-[11px] max-sm:font-semibold max-sm:tracking-wide max-sm:text-zinc-400">Total Amount ₹ (net_amount)</span>
               <input type="number" min="0" value={netAmount} onChange={(e) => setNetAmount(e.target.value)} className={`${inputCls} text-right`} />
             </label>
           </div>
 
-          <h3 className="mb-2 mt-5 text-xs uppercase tracking-wide text-zinc-500">Payment Modes</h3>
+          <h3 className="mb-2 mt-5 text-xs uppercase tracking-wide text-zinc-500 max-sm:border-t max-sm:border-zinc-800 max-sm:pt-4 max-sm:font-semibold">Payment Modes</h3>
           {pays.map((p, i) => (
             <div key={i} className="mb-2 flex items-center gap-2">
               <select
                 value={p.mode}
                 onChange={(e) => setPays((cur) => cur.map((x, j) => (j === i ? { ...x, mode: e.target.value } : x)))}
-                className={`${inputCls} w-40`}
+                className={`${inputCls} w-40 max-sm:w-32 max-sm:shrink-0`}
               >
                 <option value="">Mode…</option>
                 {RECEIPT_MODES.map((m) => (
@@ -190,36 +190,36 @@ export default function ReceiptPage() {
                 className={`${inputCls} text-right`}
               />
               {pays.length > 1 && (
-                <button onClick={() => setPays((cur) => cur.filter((_, j) => j !== i))} className="rounded p-1 text-zinc-500 hover:bg-red-500/20 hover:text-red-400">✕</button>
+                <button onClick={() => setPays((cur) => cur.filter((_, j) => j !== i))} className="rounded p-1 text-zinc-500 hover:bg-red-500/20 hover:text-red-400 max-sm:min-h-11 max-sm:min-w-11 max-sm:shrink-0">✕</button>
               )}
             </div>
           ))}
           <button
             onClick={() => setPays((cur) => [...cur, { mode: '', amt: '' }])}
-            className="text-xs text-cyan-400 hover:text-cyan-300"
+            className="text-xs text-cyan-400 hover:text-cyan-300 max-sm:w-full max-sm:rounded-lg max-sm:border max-sm:border-dashed max-sm:border-cyan-800 max-sm:py-3 max-sm:font-semibold"
           >
             + Add Payment Mode
           </button>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="flex justify-between rounded bg-zinc-800/60 px-3 py-2 text-sm">
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 max-sm:gap-2">
+            <div className="flex justify-between rounded bg-zinc-800/60 px-3 py-2 text-sm max-sm:items-center max-sm:rounded-lg max-sm:px-4 max-sm:py-3">
               <span className="text-zinc-400">Amount Paid</span>
-              <span className="font-tech font-bold text-emerald-400">₹ {paid.toFixed(2)}</span>
+              <span className="font-tech font-bold text-emerald-400 max-sm:text-lg">₹ {paid.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between rounded bg-zinc-800/60 px-3 py-2 text-sm">
+            <div className="flex justify-between rounded bg-zinc-800/60 px-3 py-2 text-sm max-sm:items-center max-sm:rounded-lg max-sm:px-4 max-sm:py-3">
               <span className="text-zinc-400">Balance Due</span>
-              <span className={`font-tech font-bold ${balance > 0 ? 'text-red-400' : 'text-emerald-400'}`}>₹ {balance.toFixed(2)}</span>
+              <span className={`font-tech font-bold max-sm:text-lg ${balance > 0 ? 'text-red-400' : 'text-emerald-400'}`}>₹ {balance.toFixed(2)}</span>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button onClick={doPrint} className="inline-flex items-center gap-1.5 rounded bg-cyan-500 px-4 py-2 text-xs font-semibold text-black hover:bg-cyan-400">
+          <div className="mt-5 flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2">
+            <button onClick={doPrint} className="inline-flex items-center gap-1.5 rounded bg-cyan-500 px-4 py-2 text-xs font-semibold text-black hover:bg-cyan-400 max-sm:justify-center max-sm:rounded-lg max-sm:py-3.5 max-sm:text-sm">
               <Printer className="h-4 w-4" /> 🖨 PRINT
             </button>
-            <button onClick={doDone} className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">
+            <button onClick={doDone} className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 max-sm:justify-center max-sm:rounded-lg max-sm:py-3.5 max-sm:text-sm">
               <Check className="h-4 w-4" /> ✔ DONE
             </button>
-            <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-700">
+            <button onClick={clearAll} className="inline-flex items-center gap-1.5 rounded bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-700 max-sm:justify-center max-sm:rounded-lg max-sm:py-3.5 max-sm:text-sm max-sm:col-span-2">
               <RotateCcw className="h-4 w-4" /> ↺ CLEAR
             </button>
           </div>
