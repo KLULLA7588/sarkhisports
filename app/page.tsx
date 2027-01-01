@@ -19,13 +19,20 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
+    // Already unlocked in this session (e.g. pressed Back from Home) -> skip the password page
+    try {
+      if (sessionStorage.getItem('ssw_unlocked') === '1' && localStorage.getItem('softwarePassword')) {
+        router.replace('/home');
+        return;
+      }
+    } catch {}
     const saved = localStorage.getItem('softwarePassword');
     setHasPassword(Boolean(saved));
-  }, []);
+  }, [router]);
 
     useEffect(() => {
     if (stage === 'brand') {
-      const t = setTimeout(() => router.push('/home'), 2000);
+      const t = setTimeout(() => router.replace('/home'), 2000);
       return () => clearTimeout(t);
     }
   }, [stage, router]);
@@ -39,6 +46,7 @@ export default function LoginPage() {
     }
     if (password === saved) {
       setWrong(false);
+      try { sessionStorage.setItem('ssw_unlocked', '1'); } catch {}
       setStage('brand');
     } else {
       setWrong(true);
