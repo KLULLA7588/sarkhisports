@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock } from 'lucide-react';
+import { Eye, EyeOff, Lock, CheckCircle2 } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -10,7 +10,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [wrong, setWrong] = useState(false);
-  const [stage, setStage] = useState<'login' | 'brand'>('login');
+  const [stage, setStage] = useState<'login' | 'brand' | 'created'>('login');
   // Only auto-open the keyboard on laptops; on phones it makes the page jump.
   const [canAutoFocus, setCanAutoFocus] = useState(false);
 
@@ -36,12 +36,18 @@ export default function LoginPage() {
       return () => clearTimeout(t);
     }
   }, [stage, router]);
+  useEffect(() => {
+    if (stage === 'created') {
+      const t = setTimeout(() => window.location.reload(), 2200);
+      return () => clearTimeout(t);
+    }
+  }, [stage]);
+
   const submit = () => {
     const saved = localStorage.getItem('softwarePassword');
     if (!saved) {
       localStorage.setItem('softwarePassword', password);
-      window.alert('Password Created Successfully!');
-      window.location.reload();
+      setStage('created'); // styled success message, then reload (see effect below)
       return;
     }
     if (password === saved) {
@@ -104,6 +110,19 @@ export default function LoginPage() {
               >
                 {hasPassword ? 'Unlock' : 'Create'}
               </button>
+            </div>
+          </div>
+        )}
+
+        {stage === 'created' && (
+          <div className="w-full max-w-sm animate-[fadeIn_0.5s_ease] rounded-2xl border border-zinc-800 bg-zinc-900/90 p-8 text-center shadow-2xl max-sm:p-6">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10">
+              <CheckCircle2 className="h-9 w-9 text-emerald-400" />
+            </div>
+            <h1 className="text-xl font-semibold tracking-wide text-zinc-100">Password Created</h1>
+            <p className="mt-2 text-sm text-zinc-500">Your software is now protected. Taking you to the login page…</p>
+            <div className="mx-auto mt-6 h-1 w-full max-w-[12rem] overflow-hidden rounded-full bg-zinc-800">
+              <div className="h-full w-full origin-left animate-[grow_2.2s_linear_forwards] rounded-full bg-emerald-400" />
             </div>
           </div>
         )}
