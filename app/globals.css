@@ -259,3 +259,44 @@ body {
   .text-sm { font-size: 1.05rem; line-height: 1.5rem; }
   .text-base { font-size: 1.1rem; }
 }
+
+/* =========================================================
+   LARGE & VIBRANT TEXT — for easy reading (screen only, not printing)
+   ========================================================= */
+@media screen {
+  html { font-size: 19px; }
+  body { font-weight: 500; }
+
+  .text-xs { font-size: 0.95rem; line-height: 1.4rem; }
+  .text-sm { font-size: 1.05rem; line-height: 1.55rem; }
+  .text-base { font-size: 1.15rem; line-height: 1.7rem; }
+
+  /* tiny fixed-size labels become clearly readable */
+  [class*="text-[8px]"],
+  [class*="text-[9px]"],
+  [class*="text-[10px]"],
+  [class*="text-[11px]"],
+  [class*="text-[12px]"],
+  [class*="text-[13px]"],
+  [class*="text-[0.6"],
+  [class*="text-[0.7"] {
+    font-size: 1rem !important;
+  }
+
+  /* brighter, more vibrant accent colours */
+  [class*="text-cyan-3"],
+  [class*="text-cyan-4"],
+  [class*="text-cyan-5"] { color: #67e8f9 !important; }
+  [class*="text-emerald-4"],
+  [class*="text-emerald-5"],
+  [class*="text-green-4"],
+  [class*="text-green-5"] { color: #6ee7b7 !important; }
+  [class*="text-red-4"],
+  [class*="text-red-5"] { color: #fca5a5 !important; }
+  [class*="text-amber-4"],
+  [class*="text-amber-5"],
+  [class*="text-yellow-4"],
+  [class*="text-yellow-5"] { color: #fcd34d !important; }
+  [class*="text-zinc-2"],
+  [class*="text-zinc-1"] { color: #ffffff !important; }
+}
